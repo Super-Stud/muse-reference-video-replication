@@ -10,12 +10,13 @@ Turn a reference short video into an **original product or app promo** with Meta
 
 ## Features
 
-- **Automated measurement:** video metadata, volume-based audio classification, timestamped contact sheet, 10% coordinate grid, and candidate scene cuts.
+- **Automated measurement:** video metadata, aspect-ratio label, volume plus an approximate speech-versus-music hint, timestamped contact sheet, 10% coordinate grid with 5% edge ticks, candidate scene cuts, shot durations, and a before/after cut sheet.
 - **Realistic first frames:** use a casual real smartphone photo only as a texture reference to create an original person without the polished AI-portrait look.
-- **Three prompt templates:** silent micro-expression hooks, English talking-head lip-sync, and multi-segment continuation.
+- **Five prompt templates:** silent micro-expression hooks, English talking-head lip-sync, multi-segment continuation, desk POV exam hooks, and hand-gesture talking-head cutbacks.
 - **Targeted visual QA:** compare frames at matching timestamps and fix only what differs.
 - **Separate endings:** create a new ending pose and lock the gaze in the still before animating it.
 - **CapCut assembly:** combine the generated shots with real product footage, captions, and music.
+- **Measured archetype notes:** pacing, framing coordinates, lighting, and speaking rate from public study and productivity UGC, plus an AI-tell lookup table.
 
 ## Installation
 
@@ -72,12 +73,13 @@ Outputs:
 | File | Contents |
 | --- | --- |
 | `first_frame_clean.png` | Opening frame; shifts forward automatically if the selected frame is near-black |
-| `first_frame_grid.png` | Opening frame with labeled 10% X/Y gridlines, for measurement only |
+| `first_frame_grid.png` | Opening frame with labeled 10% X/Y gridlines, 0% and 100% edge labels, and short 5% ticks, for measurement only |
 | `contact_sheet.jpg` | Timestamped frames in an automatic grid; up to 48 frames across the video |
+| `cut_sheet.jpg` | Frame just before and just after each candidate cut, when cuts are detected |
 | `audio_16k.wav` | 16 kHz mono audio, exported only if an audio stream exists |
-| `report.json` | Codec, resolution, FPS, duration, volume levels, audio class, and candidate scene cuts |
+| `report.json` | Codec, resolution, aspect ratio, FPS, duration, volume levels, audio class, speech-versus-music hint, candidate scene cuts, and shot durations |
 
-Audio is classified as `silent`, `low_ambient`, or `active_audio_check_speech_or_bgm`. This is based on volume; listen to determine whether the audio contains speech or music. Add `--skip-scenes` to skip scene detection.
+Audio is classified as `silent`, `low_ambient`, or `active_audio_check_speech_or_bgm`. `audio.content_hint` adds an approximate label such as `likely_speech`, `likely_speech_or_mixed`, or `likely_music_or_bass_bed`. It is not a transcript; listen before writing dialogue. Candidate cuts can include gestures or screen-content changes, so check `cut_sheet.jpg`. Add `--skip-scenes` to skip scene detection.
 
 ### 2. Generate the video
 
@@ -86,6 +88,8 @@ Follow [`SKILL.md`](SKILL.md) and copy a prompt from [`references/templates.md`]
 - **A:** Silent micro-expression UGC hook (4–6s), including a separate ending and gaze lock.
 - **B:** English talking-head lip-sync (6–10s).
 - **C:** Multi-segment continuation (>10s or multiple cuts).
+- **D:** Desk POV exam hook, about 4 seconds of the person at a desk before a real screen insert.
+- **E:** Hand-gesture talking-head with a later cutback to the same person. No walking unless the reference walks.
 
 Upload the clean first-frame image first, then paste the text prompt. Use the reference video only for analysis; do not upload another person's face or copyrighted footage to Muse.
 
@@ -116,7 +120,7 @@ muse-reference-video-replication/
 │   ├── analyze_ref.py        # Measure and break down a reference video
 │   └── compare_clips.py      # Compare source and generated frames
 ├── references/
-│   └── templates.md          # Silent hook, lip-sync, and continuation prompts
+│   └── templates.md          # Five prompt templates, archetype matrix, and AI-tell lookup
 └── assets/
     └── before-after-qa.jpg   # AI-generated before/after QA example
 ```

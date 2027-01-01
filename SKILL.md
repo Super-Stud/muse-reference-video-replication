@@ -13,7 +13,7 @@ Run commands from the installed skill directory, or replace `scripts/` with the 
 
 - [`scripts/analyze_ref.py`](scripts/analyze_ref.py) measures the source and exports analysis files.
 - [`scripts/compare_clips.py`](scripts/compare_clips.py) builds source-versus-generated contact sheets.
-- [`references/templates.md`](references/templates.md) contains complete bilingual-guided prompts: A for silent micro-expression hooks (4–6s), B for English lip-sync (6–10s), and C for multi-segment or multi-cut videos (>10s).
+- [`references/templates.md`](references/templates.md) contains complete bilingual-guided prompts: A for silent micro-expression hooks (4–6s), B for English lip-sync (6–10s), C for multi-segment or multi-cut videos (>10s), D for a desk POV exam hook, and E for a hand-gesture talking-head cutback. It also has an archetype matrix and an AI-tell lookup table.
 
 ## 1. Pick the Reference Video
 
@@ -27,12 +27,14 @@ Save the reference with an ASCII filename such as `source.mp4`.
 python3 scripts/analyze_ref.py source.mp4 --out-dir ./analysis --fps 2 --first-frame-sec 0.2
 ```
 
-This writes `report.json`, `first_frame_clean.png`, `first_frame_grid.png`, `contact_sheet.jpg`, and `audio_16k.wav` when audio exists. It also records candidate scene cuts. If the chosen opening frame is near-black, the script shifts forward to a brighter frame.
+This writes `report.json`, `first_frame_clean.png`, `first_frame_grid.png`, `contact_sheet.jpg`, `cut_sheet.jpg` when candidate cuts exist, and `audio_16k.wav` when audio exists. The report includes an aspect-ratio label, candidate cut timestamps, shot durations, and an approximate speech-versus-music hint. If the chosen opening frame is near-black, the script shifts forward to a brighter frame.
 
 Then:
 - Inspect `analysis/contact_sheet.jpg` and closer frames around every key beat. Verify the detected scene cuts visually.
 - Use the 10% grid in `analysis/first_frame_grid.png` to record head tilt plus eye, nose, and mouth coordinates (% of width/height, viewer's perspective).
-- Check the volume measurements and audio classification in `analysis/report.json`, then listen to `analysis/audio_16k.wav` to confirm whether there is speech, voiceover, instrumental BGM only, or silence. Volume alone cannot distinguish speech from music. Never assume a talking-head look has spoken dialogue.
+- Check the volume measurements, audio classification, and `audio.content_hint` in `analysis/report.json`, then listen to `analysis/audio_16k.wav` to confirm whether there is speech, voiceover, instrumental BGM only, or silence. The hint is approximate. Never assume a talking-head look has spoken dialogue, and never assume a desk POV opening is silent without listening.
+- Check `analysis/cut_sheet.jpg` before treating every candidate cut as a real shot change. A hand gesture or a change of on-screen content can be flagged as a cut.
+- Record the aspect-ratio label (`9:16`, `16:9`, `1:1`) and the shot durations in `report.json`.
 - Split the video into timestamped beats (e.g., opening reaction, product screen demo, feature close-up, ending reaction).
 - For each person shot, note the micro-actions in order: gaze direction, whether eyes narrow/squint, blink timing, brow tension, mouth state, head tilt, hand placement, and framing distance.
 
@@ -54,6 +56,8 @@ Select a template from [`references/templates.md`](references/templates.md) and 
 - **Template A:** silent close-up micro-expression hook, 4–6 seconds.
 - **Template B:** English talking-head lip-sync, 6–10 seconds. Use only when the intended clip has spoken dialogue.
 - **Template C:** longer or multi-cut videos. Split at cuts or into segments of at most 10 seconds, continue continuous shots from the previous generated segment's last frame, and repeat the identity/outfit lock block verbatim.
+- **Template D:** desk or dorm POV exam hook. The person shot is about 4 seconds, often looking down at a foreground laptop and then up toward the lens. Add the POV caption in the editor, then cut to real screen footage.
+- **Template E:** hand-gesture talking head that cuts to a screen and later cuts back to the same person. Use a separate cutback first frame. Do not add walking unless the reference walks.
 
 Rules:
 - First sentence locks the uploaded image as frame 0 (identity, hair, outfit, earphones, lighting, skin).
@@ -114,6 +118,20 @@ Do not reuse the opening still for the ending cutback, or the repeated frame 0 l
 - For multi-segment videos, follow Template C: remove duplicated join frames, align cuts to the beat, and lay one continuous BGM track across the edit.
 - Add a centered translucent dark caption bar with white text (~60% frame height).
 - Crop/zoom slightly if a generated clip is wider than the source, and add 10–15% grain if it looks too clean.
+
+## AI Tell & Fix Lookup
+
+Use the fuller table in [`references/templates.md`](references/templates.md). Fix only the mismatch.
+
+| AI tell | Fix |
+| --- | --- |
+| Wide framing | Match the measured crop: extreme close-up face about 85%, chest-up eyes near Y24%, desk POV head top near Y33%. |
+| Eye-roll sclera | Remove upward-roll wording; keep a tiny glance or eyes on the lens. |
+| Downward gaze | Correct the still first, then lock pupils on the lens in the video prompt. |
+| Frozen or malformed hands | Small continuous gestures, normal finger count; do not re-lift a hand that is already in place. |
+| Lip-sync drift | Exact line once in quotes; shorten the word count if the mouth drifts. Measured talking hooks were about 180–280 wpm, but stable lip-sync may need fewer words. |
+| Studio polish | Phone grain, slight compression, uneven indoor light; add grain in the edit if needed. |
+| Repeated frame 0 | Separate ending or cutback still, already in the later pose. |
 
 ## 8. Deliverables
 

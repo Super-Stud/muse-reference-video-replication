@@ -9,6 +9,8 @@ Choose the template that matches the measured reference shot. All directions are
 | [A](#template-a-silent-micro-expression-ugc-hook-46s) | Silent close-up reaction / 无台词近景微表情 | 4–6s |
 | [B](#template-b-english-talking-head-lip-sync-610s) | English speaking-to-camera / 英文口播对口型 | 6–10s |
 | [C](#template-c-multi-segment-continuation-10s--multi-cut) | Longer or multi-cut video / 超长或多镜头视频 | >10s, each segment ≤10s |
+| [D](#template-d-desk-pov-exam-hook) | Desk POV exam hook, then screen / 书桌 POV 考试钩子，再切实拍屏幕 | opening person shot about 4s |
+| [E](#template-e-hand-gesture-talking-head-cutback) | Hand-gesture talking head with a later cutback / 手势口播，后面切回同一人 | opening talk about 7–14s, cutback about 3–5s |
 
 ## General Rules / 通用规则
 
@@ -34,7 +36,7 @@ Choose the template that matches the measured reference shot. All directions are
 ```text
 Use the uploaded real smartphone photo only as a texture reference for camera texture, skin realism, and indoor lighting. Create a different, original adult East Asian woman around 25, with messy dark brown hair, loose bangs, white wired earphones, and a grey crew-neck top.
 
-Vertical 9:16 ultra-close-up casual iPhone front-camera selfie. Her face fills about 85% of the frame; forehead and chin near the edges. Eyes halfway down the frame look straight into the lens, brows slightly furrowed, mouth closed. Uneven cool laptop light and warm ambient light. Natural pores, subtle dark circles, uneven skin tone, mild shadow grain and slight 720p compression. No beauty filter, no studio lighting, no text, no subtitles, no watermark.
+Vertical 9:16 ultra-close-up casual iPhone front-camera selfie. Her face fills about 85% of the frame; forehead and chin near the edges. In a measured square close-up hook, the eyes sat near Y40% and the mouth near Y78%, with the top of the hair close to Y5%. Eyes halfway down the frame look straight into the lens, brows slightly furrowed, mouth closed. Uneven cool laptop light and warm ambient light. Natural pores, subtle dark circles, uneven skin tone, mild shadow grain and slight 720p compression. No beauty filter, no studio lighting, no text, no subtitles, no watermark.
 ```
 
 ### A2. Muse Video 2: 4-second micro-action timeline / 4 秒微动作时间轴
@@ -125,9 +127,11 @@ Trim a stable 1–2 seconds in CapCut. / 在剪映中截取稳定的 1–2 秒�
 
 ### Dialogue length / 台词长度
 
-- **8 seconds:** 15–22 English words is the usual target.
+- **Stable lip-sync default, 8 seconds:** 15–22 English words.
 - **6 seconds:** about 11–16 words.
 - **10 seconds:** about 19–26 words.
+- Measured study/productivity talking-head clips often speak faster, about **180–280 words per minute**. At that pace, 4 seconds is about 12–19 words, 6 seconds about 18–28 words, and 8 seconds about 24–37 words. Match the source pace only if the mouth stays in sync. If the lips drift, shorten the line toward the stable default.
+- A silent reaction hook can still have music. Check the audio content hint and listen before writing dialogue.
 - Read the line aloud before generating. Leave roughly 0.3–0.5 seconds before speaking and a short pause at the end. Long words need more time.
 - 生成前先把台词朗读一遍。开头留约 0.3–0.5 秒，结尾留短暂停顿。长单词较多时减少词数。
 
@@ -340,3 +344,158 @@ For the 6-second ending, use the separate ending first-frame prompt in A4, match
    节拍间隔为 `60 / BPM`。**120 BPM** 时每拍 **0.5 秒**，四拍小节为 **2 秒**。尽量让切镜对齐节拍。
 4. Mute the generated audio on silent clips and add **one continuous, properly licensed BGM track** across the whole edit. For talking clips, keep the dialogue and lower the BGM beneath the voice. Add captions and end with short audio fades.
    无台词片段静音生成音频，在整条成片上添加**一条连续且有合法使用权限的背景音乐**。口播片段保留人声并压低背景音乐。最后添加字幕，并为音乐做短淡入淡出。
+
+---
+
+## Archetype Matrix / 类型对照表
+
+Numbers below come from five measured public study/productivity short videos. Candidate cuts were checked on before/after frames. A gesture or a screen-content change can be flagged as a cut, so verify `cut_sheet.jpg`.
+
+下面的数字来自 5 条实测的公开学习/效率类短视频。候选切点已用切点前后帧核对。手势或屏幕内容变化也可能被标成切镜，请核对 `cut_sheet.jpg`。
+
+| Archetype / 类型 | Measured pacing / 实测节奏 | Framing / 构图 | Light / 光线 | Audio / 声音 |
+| --- | --- | --- | --- | --- |
+| A. Silent extreme close-up hook | 18.6s, 30fps, 1:1. Person 0–3.5s, handheld screen 3.5–17.2s, ending person 17.2–18.6s (1.4s) | Face fills the frame. Hair top near Y5%, eyes near Y40%, mouth near Y78%. Caption band can cover Y60–70% | Bright plain wall, soft daylight | Music bed, no spoken words |
+| Presenter + monitor demo | 94.6s, 30fps, 16:9 horizontal. Opening presenter about 7.1s. Candidate shots median 2.9s, range 1.0–8.0s | Tight face, top of head cropped. Eyes near Y12%, mouth near Y50% | Dim warm indoor room | Fast speech, about 280 wpm |
+| E. Hand-gesture talking head + cutback | 44.1s, 30fps, 9:16. Opening talk about 14.2s, screen about 25.5s, cutback about 4.4s. One candidate cut at 8.6s was only a gesture | Head top near Y5%, eyes near Y24%, mouth near Y36%. Chest-up, hands in the lower third | Window light from the side, warm room | Speech from the first frame, about 240 wpm |
+| Handheld tablet / laptop screen reveal | 43.4s, about 31fps, 9:16. Opening presenter holding a tablet about 6.9s. Later presenter cutback about 3.2s, side angle at the laptop about 5.6s | Head top near Y14%, eyes near Y30%. Tablet crosses the chest around Y52–78% | Soft, even indoor wall light | Speech, about 184 wpm |
+| D. Desk POV exam hook | 20.0s, 30fps, 9:16. Person at desk 0–4.0s, then laptop screen to the end. Screen reframes near 5.6s and 6.7s | More headroom: head top near Y33%, eyes near Y42%. Laptop lid fills the bottom from about Y72%. Gaze starts down at the laptop, then lifts toward the lens | Dimmer warm desk room | No speech in the opening person shot. Spoken explanation starts later, over the screen, about 120 wpm |
+
+**What held attention and still looked real / 能留住人且看起来真实的共同点**
+- The person shot is short and specific: about 3.5s for a silent close-up, about 4s for a desk POV, about 7s for a presenter or tablet hold, and up to about 14s when the presenter keeps talking and gesturing.
+- Product proof is usually a real handheld screen, not a generated UI.
+- Talking-head hooks start speaking immediately and use small hand gestures. Silent hooks rely on eye and head micro-actions plus music.
+- Framing is either an extreme face crop or a chest-up phone shot. A desk POV leaves headroom and puts the laptop in the foreground.
+- Phone texture stays ordinary: side window light, warm room light, or a dim desk. None of the measured person shots used studio polish.
+
+---
+
+## Template D: Desk POV Exam Hook
+
+**English:** Use this when the reference opens on a student at a desk or in a dorm, with a laptop in the foreground, a POV caption added later, and a cut to the screen after about 4 seconds. The opening person often looks down at the laptop, then lifts the eyes toward the camera with a surprised or stressed reaction. Do not assume the person is speaking. In the measured clip, speech started only after the cut to the screen.
+
+**中文：** 原片开头是学生坐在书桌或宿舍，前景有笔记本电脑，POV 字幕后期再加，大约 4 秒后切到屏幕时使用。开头人物常常先低头看电脑，再抬眼看向镜头，表情惊讶或紧张。不要默认人物在说话。实测片段里，人声是切到屏幕之后才出现的。
+
+### D1. First frame / 首帧
+
+Upload a permitted real smartphone photo as a texture reference only. Save as `pov_frame0.png`.
+
+先上传已获授权的真人手机照片，仅作为质感参考。保存为 `pov_frame0.png`。
+
+```text
+Use the uploaded real smartphone photo only as a texture reference for camera texture, skin realism, and indoor lighting. Create a different, original adult woman around 22, with long dark hair, a striped crew-neck shirt, sitting at a desk behind an open laptop.
+
+Vertical 9:16 casual smartphone shot from across the desk. Leave headroom: the top of her head is about one third down the frame, eyes near 42% of the height. The laptop lid fills the bottom foreground. She looks down at the laptop screen, mouth closed, slightly tired. Dimmer warm indoor desk light, natural skin texture, mild phone grain, slight compression. No beauty filter, no studio lighting, no text, no subtitles, no watermark.
+```
+
+### D2. Muse Video 2: 4-second desk POV / 4 秒书桌 POV
+
+```text
+严格以上传图片作为第 0 帧，锁定同一人物、长深色头发、条纹圆领上衣、书桌、前景笔记本电脑、偏暗的暖色室内光和真实手机肤质。
+生成 4.0 秒、9:16 竖屏、720p、24fps 的写实手机视频，一镜到底。所有方向以观看者视角为准。
+
+【构图】
+保持书桌中景：头顶大约在画面高度 1/3 处，眼睛大约在 42% 高度，笔记本电脑盖占据画面下方前景。不要拉近成大脸特写，也不要出现无关的大幅移动。
+
+【时间轴】
+0.00–2.20 秒：低头看笔记本电脑屏幕，嘴唇闭合，表情疲惫。
+2.20–3.20 秒：眼睛和脸抬向镜头，眼睛睁大，嘴巴微微张开，做出突然意识到考试临近的惊讶反应。不要说话。
+3.20–4.00 秒：保持看向镜头的惊讶表情，轻微手持晃动，稳定收尾。
+
+【声音】
+安静室内底噪。本段人物不说话。无配乐。
+
+【负面限制】
+禁止开口说话、禁止对口型、禁止翻白眼、禁止露出大片眼白、禁止把中景拉成极近景、禁止手部畸形、禁止换脸、禁止切镜、禁止美颜磨皮、禁止文字、字幕、水印、Logo。
+```
+
+**Edit / 剪辑：** Trim to about 4 seconds. Add the POV caption in the editor, around Y22–32%. Cut to real handheld laptop-screen footage. Do not generate the app interface.
+
+剪到约 4 秒。POV 字幕在剪辑软件里加，大约放在 Y22–32%。然后切到真实手持笔记本电脑屏幕画面。不要让模型生成应用界面。
+
+---
+
+## Template E: Hand-Gesture Talking-Head Cutback
+
+**English:** Use this when the presenter talks to the camera with hand gestures, cuts to a screen demo, and later cuts back to the same person still talking. This batch did not contain a walk-and-talk shot, so do not add walking unless the reference actually walks. Generate the opening talk and the cutback as separate clips. Give the cutback its own first frame, already mid-gesture, so frame 0 is not a copy of the opening.
+
+**中文：** 出镜人口播并做手势，中间切到屏幕演示，后面再切回同一人继续说话时使用。这批样本里没有边走边说的镜头，原片没有走路就不要加走路。开头口播和切回镜头分开生成。切回镜头单独做一张已经处于手势中的首帧，避免第 0 帧和开头重复。
+
+### E1. Opening first frame / 开头首帧
+
+Save as `talk_gesture_frame0.png`.
+
+```text
+Use the uploaded real smartphone photo only as a texture reference for camera texture, skin realism, and indoor lighting. Create a different, original adult woman around 23, with long dark hair tied back, a black tank top, sitting indoors.
+
+Vertical 9:16 casual smartphone front-camera shot, chest-up. Top of the head near 5% of the height, eyes near 24%, mouth near 36%. Both hands are visible in the lower third, relaxed in front of the chest. She looks straight into the lens, mouth slightly open as if about to speak. Soft window light from one side and warm room light. Natural skin, mild phone grain. No beauty filter, no studio lighting, no text, no subtitles, no watermark.
+```
+
+### E2. Opening talking clip, about 8 seconds / 开头口播，约 8 秒
+
+The quoted line has 21 words. Use it only if the source is a fast talking hook. Shorten it if lip sync drifts.
+
+```text
+严格以上传图片作为第 0 帧，锁定同一人物、扎起的长深色头发、黑色背心、室内背景、侧窗光和手机前置肤质。
+生成 8.0 秒、9:16 竖屏、720p、24fps 的写实英文口播视频，一镜到底。
+
+【构图】
+保持胸部以上近景，双手在画面下三分之一处可见。人物直视镜头。轻微手持微晃，不推拉，不切镜。
+
+【英文台词】
+人物只用自然英语说一次下面双引号内的台词：
+"If you are one of the students who wants an easier way to study, stay here and watch this short demo."
+
+【时间轴】
+0.00–0.30 秒：直视镜头，准备开口。
+0.30–7.40 秒：按较快但清楚的口播语速说完上述台词，只说一次。双手在胸前做小幅度、连续的讲解手势，手指数量正常，手不遮住嘴。中间自然眨眼一次。
+7.40–8.00 秒：说完后闭嘴，手停在胸前，直视镜头。
+
+【声音】
+清晰的近距离英语人声。无背景音乐，无其他人声。
+
+【负面限制】
+禁止口型不同步、禁止重复台词、禁止手遮嘴、禁止多指或手指粘连、禁止手突然冻住不动、禁止走路、禁止换脸、禁止切镜、禁止美颜磨皮、禁止文字、字幕、水印、Logo。
+```
+
+If the source opening talk is longer than 10 seconds, split it with Template C and continue from the previous last frame. The measured opening talk was about 14 seconds, so it needs two segments.
+
+如果原片开头口播超过 10 秒，用模板 C 拆段，并从上一段末帧续接。实测开头口播约 14 秒，需要拆成两段。
+
+### E3. Cutback first frame and clip / 切回首帧与视频
+
+Generate a new still from the opening still as identity reference. Change the hand pose and a slight head angle, and keep the eyes on the lens. Save as `cutback_frame0.png`.
+
+以开头首帧作为人物参考，另生成一张切回首帧。改变手势和轻微头部角度，眼睛仍看镜头。保存为 `cutback_frame0.png`。
+
+```text
+严格以上传的切回首帧作为第 0 帧。这是屏幕演示之后切回的新镜头，手已经停在胸前的讲解位置，不要重新把手从画面外抬进来。
+锁定同一人物、发型、黑色背心、室内光线和手机肤质。
+生成 4.0 秒、9:16 竖屏、720p、24fps 的写实英文口播，一镜到底。构图仍是胸部以上，眼睛约在画面高度 24%。
+
+0.00–3.50 秒：直视镜头，继续用自然英语说一次："If you still need this, save the video and try it before your next exam." 双手做很小的收尾手势，不遮嘴。
+3.50–4.00 秒：说完闭嘴，保持直视镜头。
+
+禁止重复开头第一帧的姿势、禁止手从画外重新抬入、禁止口型漂移、禁止手指畸形、禁止眼神下垂、禁止换脸、禁止切镜、禁止文字、字幕、水印。
+```
+
+**Edit / 剪辑：** Keep the spoken voice. Put the real screen recording between the opening talk and the cutback. The measured cutback was about 3–5 seconds.
+
+保留人声。把真实屏幕录制放在开头口播和切回镜头之间。实测切回镜头大约 3–5 秒。
+
+---
+
+## AI Tell & Fix Lookup / AI 痕迹与修正对照
+
+| What looks fake / 看起来假的地方 | Prompt or edit fix / 提示词或剪辑修正 |
+| --- | --- |
+| Framing too wide, shoulders and room visible when the source is a face crop | State the measured face share and eye-line. For an extreme close-up: face fills about 85%, forehead and chin near the edges, no shoulders. For a chest-up talk: eyes near Y24%. For a desk POV: head top near Y33%, laptop in the foreground. Crop in the editor if needed. |
+| Eye roll with a large area of sclera | Delete "roll" and upward-look wording. Write a tiny glance of about 5–10 degrees, iris still visible, or keep the eyes on the lens. |
+| Gaze drifts downward | Fix the still first so both pupils are centered on the lens. Then repeat "eyes look straight into the lens, not downward" in the video prompt. |
+| Eyes reopen fully after a blink | Write: after the blink, the upper eyelids do not fully lift; the eyes stay slightly narrowed. |
+| Hands freeze, melt, or grow extra fingers | Keep gestures small and continuous. Require normal finger count. If the ending hand is already in place, say it stays there and does not lift into frame. |
+| Lip-sync drift, repeated words, mouth keeps moving | Put the exact line once in straight quotes. Match word count to duration. If it drifts, shorten the line and regenerate only that clip. |
+| Studio polish, smooth skin, beauty light | Ask for phone front-camera grain, slight compression, uneven indoor light, natural under-eye shadow. Add 10–15% grain in the editor if still too clean. |
+| Opening and ending start on the same frame | Make a separate ending or cutback still, same identity, different pose already in place. |
+| Generated app screen looks synthetic | Do not generate the product UI. Insert real handheld screen footage between person shots. |
+| Captions or logos baked into the generation | Forbid text in the prompt. Add captions in the editor. |
