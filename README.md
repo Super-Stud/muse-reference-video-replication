@@ -1,25 +1,126 @@
 # Muse Reference Video Replication Skill
 
-An AI Agent Skill (`SKILL.md`) for replicating reference short-form UGC reaction and product promo videos into original clips using **Meta Muse Video 2** + `ffmpeg` + CapCut.
+**English** | [简体中文](README_ZH.md)
 
-## What This Skill Covers
+Turn a reference short video into an **original product or app promo** with Meta Muse Video 2. This AI Agent Skill measures the reference, recreates its framing, timing, and expressions with an original character, checks the generated frames, and guides the final edit in CapCut. It works for any product or app.
 
-1. **Engineering Measurement (`ffmpeg` / `ffprobe`)** — Measure exact duration, FPS, audio type (speech vs. BGM-only vs. silence), cut timestamps, and 10% grid coordinates instead of guessing prompts.
-2. **Real-Photo Texture Reference for Frame 0** — Upload a real casual smartphone photo as a skin/lighting/camera-grain reference to eliminate the "AI beauty portrait" look while generating an original person.
-3. **Micro-Expression Muse Video 2 Prompts** — Continuous second-by-second timelines, constant anchors, explicit audio layers, and guardrails against common AI tells (over-exaggerated eye rolls, wide framing, studio lighting).
-4. **Frame-by-Frame QA Loop** — Side-by-side frame comparison against the source video with targeted prompt patches.
-5. **Separate Ending First Frame & Gaze Lock** — Avoid reusing the opening frame for ending cutbacks; lock gaze direction in the still before animating.
-6. **CapCut Assembly** — Combine trimmed AI reaction hooks with real handheld product screen recordings, caption bars, and BGM.
+![Before vs After QA](assets/before-after-qa.jpg)
+
+*Both frames are AI-generated. The right frame uses a real-photo texture reference, tighter framing, and a separate ending pose.*
+
+## Features
+
+- **Automated measurement:** video metadata, volume-based audio classification, timestamped contact sheet, 10% coordinate grid, and candidate scene cuts.
+- **Realistic first frames:** use a casual real smartphone photo only as a texture reference to create an original person without the polished AI-portrait look.
+- **Three prompt templates:** silent micro-expression hooks, English talking-head lip-sync, and multi-segment continuation.
+- **Targeted visual QA:** compare frames at matching timestamps and fix only what differs.
+- **Separate endings:** create a new ending pose and lock the gaze in the still before animating it.
+- **CapCut assembly:** combine the generated shots with real product footage, captions, and music.
 
 ## Installation
 
-Copy `SKILL.md` into your agent's skills directory:
+Requires Git, Python 3.9+, Pillow, and FFmpeg (including `ffprobe`). Install the entire folder so the scripts and templates stay together.
 
-- **Claude Code**: `~/.claude/skills/muse-reference-video-replication/SKILL.md`
-- **Codex**: `~/.codex/skills/muse-reference-video-replication/SKILL.md`
-- **Gemini CLI**: `~/.gemini/skills/muse-reference-video-replication/SKILL.md`
-- **Grok Bot / Cursor**: Add as a custom skill via `SKILL.md`.
+**Claude Code**
+```bash
+mkdir -p ~/.claude/skills && git clone --depth 1 https://github.com/Super-Stud/muse-reference-video-replication ~/.claude/skills/muse-reference-video-replication
+```
+
+**Codex**
+```bash
+mkdir -p ~/.agents/skills && git clone --depth 1 https://github.com/Super-Stud/muse-reference-video-replication ~/.agents/skills/muse-reference-video-replication
+```
+
+**Gemini CLI**
+```bash
+mkdir -p ~/.gemini/skills && git clone --depth 1 https://github.com/Super-Stud/muse-reference-video-replication ~/.gemini/skills/muse-reference-video-replication
+```
+
+**Cursor / Grok Bot**
+
+Cursor:
+```bash
+mkdir -p ~/.cursor/skills && git clone --depth 1 https://github.com/Super-Stud/muse-reference-video-replication ~/.cursor/skills/muse-reference-video-replication
+```
+
+Grok Bot:
+```bash
+git clone --depth 1 https://github.com/Super-Stud/muse-reference-video-replication muse-reference-video-replication
+```
+Then ask Grok Bot to save the cloned `muse-reference-video-replication` folder as a custom skill, including its `scripts/`, `references/`, and `assets/` folders.
+
+Older Codex versions that read user skills from `~/.codex/skills` can use that directory instead of `~/.agents/skills`.
+
+Install the Python dependency:
+```bash
+python3 -m pip install -r ~/.claude/skills/muse-reference-video-replication/requirements.txt
+```
+Adjust the path for your agent. FFmpeg can be installed with `brew install ffmpeg` on macOS or `sudo apt install ffmpeg` on Debian/Ubuntu.
+
+## Quick Start
+
+Run these commands from the installed skill directory, or use absolute paths to the scripts.
+
+### 1. Analyze the reference
+
+```bash
+python3 scripts/analyze_ref.py /path/to/source.mp4 --out-dir /path/to/analysis --fps 2 --first-frame-sec 0.2
+```
+
+Outputs:
+
+| File | Contents |
+| --- | --- |
+| `first_frame_clean.png` | Opening frame; shifts forward automatically if the selected frame is near-black |
+| `first_frame_grid.png` | Opening frame with labeled 10% X/Y gridlines, for measurement only |
+| `contact_sheet.jpg` | Timestamped frames in an automatic grid; up to 48 frames across the video |
+| `audio_16k.wav` | 16 kHz mono audio, exported only if an audio stream exists |
+| `report.json` | Codec, resolution, FPS, duration, volume levels, audio class, and candidate scene cuts |
+
+Audio is classified as `silent`, `low_ambient`, or `active_audio_check_speech_or_bgm`. This is based on volume; listen to determine whether the audio contains speech or music. Add `--skip-scenes` to skip scene detection.
+
+### 2. Generate the video
+
+Follow [`SKILL.md`](SKILL.md) and copy a prompt from [`references/templates.md`](references/templates.md):
+
+- **A:** Silent micro-expression UGC hook (4–6s), including a separate ending and gaze lock.
+- **B:** English talking-head lip-sync (6–10s).
+- **C:** Multi-segment continuation (>10s or multiple cuts).
+
+Upload the clean first-frame image first, then paste the text prompt. Use the reference video only for analysis; do not upload another person's face or copyrighted footage to Muse.
+
+### 3. Compare the result
+
+```bash
+python3 scripts/compare_clips.py --source /path/to/source.mp4 --generated /path/to/generated.mp4 --times 0.5,1.2,2.5,3.2 --out /path/to/compare.jpg
+```
+
+The top row shows the source; the bottom row shows the generated clip. To compare an ending or later segment with different local timestamps:
+
+```bash
+python3 scripts/compare_clips.py --source /path/to/source.mp4 --generated /path/to/ending.mp4 --times 17.3,17.8,18.3 --generated-times 0.3,0.8,1.3 --out /path/to/compare_ending.jpg
+```
+
+Finish in CapCut by trimming the shots, adding real footage of your product, captions, and music.
+
+## Repository Structure
+
+```text
+muse-reference-video-replication/
+├── SKILL.md                  # Complete agent workflow
+├── README.md                 # English documentation
+├── README_ZH.md              # Chinese documentation
+├── LICENSE                   # MIT License
+├── requirements.txt          # Python dependency
+├── scripts/
+│   ├── analyze_ref.py        # Measure and break down a reference video
+│   └── compare_clips.py      # Compare source and generated frames
+├── references/
+│   └── templates.md          # Silent hook, lip-sync, and continuation prompts
+└── assets/
+    └── before-after-qa.jpg   # AI-generated before/after QA example
+```
 
 ## License
 
-MIT
+Released under the [MIT License](LICENSE). You are responsible for having the rights and permissions needed for any photos, videos, and music you use.

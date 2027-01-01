@@ -1,0 +1,342 @@
+# Muse Video 2 Prompt Templates / Muse Video 2 提示词模板
+
+Choose the template that matches the measured reference shot. All directions are from the viewer's perspective. Adapt timings, framing, and clothing to your own reference.
+
+根据原片实测画面选择模板。所有方向均以观看者视角为准。请按自己的参考视频调整时间、构图和服装。
+
+| Template | Use case / 适用场景 | Duration / 时长 |
+| --- | --- | --- |
+| [A](#template-a-silent-micro-expression-ugc-hook-46s) | Silent close-up reaction / 无台词近景微表情 | 4–6s |
+| [B](#template-b-english-talking-head-lip-sync-610s) | English speaking-to-camera / 英文口播对口型 | 6–10s |
+| [C](#template-c-multi-segment-continuation-10s--multi-cut) | Longer or multi-cut video / 超长或多镜头视频 | >10s, each segment ≤10s |
+
+## General Rules / 通用规则
+
+- **Upload image first, then paste the text.** Use ASCII filenames such as `hook_frame0.png`.
+- **先上传图片，再粘贴文字。** 文件名使用纯英文。
+- Create original characters. Never upload the reference video containing another person's face, burned-in captions, or copyrighted footage.
+- 生成原创人物，不要把含有他人面孔、内嵌字幕或受版权保护内容的原视频直接上传。
+- Use only the clean still. Never upload `first_frame_grid.png`; it is for measurement only.
+- 只上传干净的首帧图，网格图仅用于测量。
+- The examples below are complete and can be copied directly. If you change the duration, rewrite the timeline so it covers the full clip without gaps.
+- 下面的示例可以直接复制。修改时长时，同步调整时间轴，使其连续覆盖整段视频。
+
+---
+
+## Template A: Silent Micro-Expression UGC Hook (4–6s)
+
+### A1. Opening first frame / 开头首帧
+
+**English:** First upload a casual smartphone photo of a real person, with permission, as a texture reference only. Generate an original adult character. Check that the face fills the frame and the skin looks like an ordinary phone photo. Save as `hook_frame0.png`.
+
+**中文：** 先上传一张已获授权的真人手机随手拍，仅参考其质感。生成原创成年人物。检查脸部是否占满画面、肤质是否像普通手机直出，保存为 `hook_frame0.png`。
+
+```text
+Use the uploaded real smartphone photo only as a texture reference for camera texture, skin realism, and indoor lighting. Create a different, original adult East Asian woman around 25, with messy dark brown hair, loose bangs, white wired earphones, and a grey crew-neck top.
+
+Vertical 9:16 ultra-close-up casual iPhone front-camera selfie. Her face fills about 85% of the frame; forehead and chin near the edges. Eyes halfway down the frame look straight into the lens, brows slightly furrowed, mouth closed. Uneven cool laptop light and warm ambient light. Natural pores, subtle dark circles, uneven skin tone, mild shadow grain and slight 720p compression. No beauty filter, no studio lighting, no text, no subtitles, no watermark.
+```
+
+### A2. Muse Video 2: 4-second micro-action timeline / 4 秒微动作时间轴
+
+**English:** Upload `hook_frame0.png`, then paste this prompt. Describe a tiny sideways glance rather than an "eye roll". After the blink, keep the eyes slightly narrowed if that matches the reference.
+
+**中文：** 上传 `hook_frame0.png` 后粘贴以下提示词。轻微斜视不要写成「翻白眼」。如果原片眨眼后眼睛微微眯小，就要求睁眼后一直保持半睁。
+
+```text
+严格以上传的开头首帧图片作为第 0 帧，锁定同一人物的脸、深棕色凌乱头发、灰色圆领上衣、白色有线耳机、室内光线和真实皮肤质感。
+生成 4.0 秒、9:16 竖屏、720p、24fps 的写实手机前置自拍视频，一镜到底。所有方向以观看者视角为准。
+
+【构图与固定元素】
+保持脸部占画面约 85% 的极近景，额头和下巴靠近画面边缘。只有轻微自然的手持微晃，不拉远、不变焦、不切镜。
+全程固定：双耳白色有线耳机及细白线、额前凌乱碎刘海、嘴唇自然闭合。
+
+【逐秒动作】
+0.00–0.60 秒：直视镜头，眉头轻轻皱起，眼睛正常睁开，嘴角放松。
+0.60–2.00 秒：眼球仅向画面左上方极轻微移动约 5–10 度后停住，虹膜大部分仍可见，眼睛保持正常睁开。头部只向一侧轻偏约 1–2 度。
+2.00–2.50 秒：视线平缓回到镜头，自然闭眼一次。
+2.50–3.40 秒：重新睁眼时，上眼皮不要完全抬起，眼睛保持自然的半睁、微微眯小状态，视线落在镜头上，眉头继续轻皱。
+3.40–4.00 秒：保持半睁、微微眯小的眼睛看向镜头，伴一次极轻的呼气，嘴唇不动。
+
+【眼神限制】
+斜视幅度必须很小；眼球下方不出现大片眼白。保留上下眼皮自然覆盖范围。眨眼后不要把眼睛重新睁大，后半段持续保持轻微眯眼。
+
+【画质】
+保持手机前置直出质感：轻微 720p 压缩、暗部噪点、不均匀室内光、自然黑眼圈、细小毛孔和轻微肤色不均。
+
+【声音】
+只有安静室内的微弱底噪和一次轻微呼气。无配乐，无对白，不说话。
+
+【负面限制】
+禁止翻白眼、禁止眼球大幅上翻、禁止露出大片眼白、禁止睁眼后恢复完全睁大、禁止大幅摇头、禁止夸张鬼脸、禁止开口说话、禁止对口型、禁止换脸、禁止耳机线消失或错位、禁止影棚打光、禁止美颜磨皮、禁止蜡像皮肤、禁止镜头拉远、禁止切镜、禁止慢动作、禁止文字、字幕、水印、Logo。
+```
+
+**If the generated clip still exaggerates the glance:** remove the upward movement entirely. Replace 0.60–2.00s with: `持续直视镜头，仅轻微皱眉，头部轻轻偏 1 度。` / 如果仍然翻眼，删除所有向上看的描述，改为持续直视镜头和轻微皱眉。
+
+### A3. Optional 6-second timeline / 可选 6 秒时间轴
+
+For a 6-second clip, change the duration to `6.0 秒` and replace the timeline above with this one. Keep the eye guardrails.
+
+生成 6 秒版本时，将时长改为 `6.0 秒`，并用下面的时间轴替换原时间轴，保留眼神限制。
+
+```text
+0.00–1.00 秒：直视镜头，眉头轻轻皱起，眼睛正常睁开，嘴唇闭合。
+1.00–3.00 秒：眼球向画面左上方极轻微移动约 5–10 度，虹膜大部分仍可见，不露出大片眼白。头部只轻偏 1–2 度。
+3.00–3.50 秒：视线回到镜头，自然闭眼一次。
+3.50–5.00 秒：重新睁眼，上眼皮不要完全抬起，眼睛保持自然半睁、微微眯小，直视镜头。
+5.00–6.00 秒：保持轻微眯眼和轻皱眉，极轻地呼气，嘴唇不动。
+```
+
+### A4. Separate ending first frame and gaze lock / 独立结尾首帧与眼神锁定
+
+**English:** Upload the approved opening still `hook_frame0.png` as the identity reference and create a separate ending image. The hand must already be in position. **Check the eyes in this still before generating video.** If the gaze points downward, regenerate the still first. Save as `ending_frame0.png`.
+
+**中文：** 上传已确认的开头图 `hook_frame0.png` 作为人物参考，单独生成结尾图，手在第一帧就已经搭在额头上。**生成视频前先检查静态图的眼神。** 如果眼神向下，先重出静态图。保存为 `ending_frame0.png`。
+
+```text
+Use the uploaded image as the identity reference. Keep the same person's face, messy dark brown hair, grey crew-neck top, white wired earphones, indoor lighting, and phone front-camera texture. Create a separate vertical 9:16 extreme close-up: face fills about 85% of the frame, shoulders barely visible, head tilted slightly differently. Her right-side hand, from the viewer's perspective, already rests on her right hairline, five fingers together and slightly bent, eyes unobstructed. She looks straight into the camera lens, pupils centered, eyelids naturally open, unimpressed and slightly tired. Mouth closed. Natural skin texture, mild phone grain, no beauty filter, no text, no subtitles, no watermark.
+```
+
+**Ending video / 结尾视频：** Upload `ending_frame0.png` first. / 先上传 `ending_frame0.png`。
+
+```text
+严格以上传的结尾首帧作为第 0 帧。画面右侧的手已经搭在额头右侧发际线上，锁定同一人物的脸、深棕色凌乱头发、灰色圆领上衣、白色有线耳机、光线和手机前置肤质。
+生成 4.0 秒、9:16 竖屏、720p、24fps 的写实一镜到底手机前置自拍。
+
+0.00–1.80 秒：手一直搭在额头上，只有极轻微的呼吸晃动。双眼直视镜头，瞳孔保持在眼睛正中，表情平淡、无语、略疲惫。
+1.80–2.10 秒：自然快速眨眼一次，眨完立刻恢复直视镜头，眼睛保持自然睁开。
+2.10–4.00 秒：继续直视镜头，保持扶额姿势，头部只有很小的晃动。
+
+全程保持极近景和轻微手持微晃。白色耳机线位置自然稳定。嘴唇闭合不说话。
+声音：只有安静室内微弱底噪，无配乐，无对白。
+
+禁止抬手入画、禁止把手移开、禁止眼神下垂、禁止看向旁边、禁止翻白眼、禁止露出大片眼白、禁止半闭眼发呆、禁止手指畸形或多指、禁止手掌遮挡眼睛、禁止开口说话、禁止对口型、禁止换脸、禁止镜头拉远、禁止切镜、禁止美颜磨皮、禁止文字、字幕、水印、Logo。
+```
+
+Trim a stable 1–2 seconds in CapCut. / 在剪映中截取稳定的 1–2 秒作为结尾。
+
+---
+
+## Template B: English Talking-Head Lip-Sync (6–10s)
+
+**English:** Use Muse Video 2 native English speech for a short product introduction. Put only the exact spoken words inside straight double quotes. Write the dialogue once so the model does not repeat it. Keep a single speaker, with the mouth fully visible.
+
+**中文：** 短口播使用 Muse Video 2 原生英文语音。只有需要说出的原文才放进英文直双引号中。台词只写一次，避免模型重复说话。保持单人说话，嘴部始终清晰可见。
+
+### Dialogue length / 台词长度
+
+- **8 seconds:** 15–22 English words is the usual target.
+- **6 seconds:** about 11–16 words.
+- **10 seconds:** about 19–26 words.
+- Read the line aloud before generating. Leave roughly 0.3–0.5 seconds before speaking and a short pause at the end. Long words need more time.
+- 生成前先把台词朗读一遍。开头留约 0.3–0.5 秒，结尾留短暂停顿。长单词较多时减少词数。
+
+### B1. First frame / 首帧
+
+Upload a permitted real smartphone photo as a texture reference only. / 先上传已获授权的真人手机照片，仅作为质感参考。
+
+```text
+Use the uploaded real smartphone photo only as a reference for camera texture, skin realism, and indoor lighting. Create a different, original adult man around 30, with short black hair, a navy blue crew-neck sweatshirt, and white wired earphones. Vertical 9:16 casual smartphone front-camera shot, upper chest to just above the head, in a plain room. He looks straight into the lens, lips naturally closed, eyes and mouth unobstructed. Uneven window light from the viewer's left and a warm lamp behind. Natural skin texture, slight under-eye shadows, mild phone grain and slight 720p compression. No beauty filter, no studio lighting, no text, no subtitles, no watermark.
+```
+
+Save as `talk_frame0.png`. / 保存为 `talk_frame0.png`。
+
+### B2. Muse Video 2: 8-second English speech / 8 秒英文口播
+
+The dialogue below contains 18 words. / 下面的台词共 18 个英文单词。
+
+```text
+严格以上传图片作为第 0 帧，锁定同一位成年男性的脸、黑色短发、深蓝色圆领卫衣、白色有线耳机、房间背景、光线和手机前置肤质。
+生成 8.0 秒、9:16 竖屏、720p、24fps 的写实英文口播视频，一镜到底。
+
+【构图与固定元素】
+保持胸部以上到头顶的近景，人物直视镜头，嘴部全程清晰无遮挡。手机有轻微自然手持微晃，不推拉、不切镜。
+固定元素：深蓝色圆领卫衣、双耳白色有线耳机及细白线、背景中的室内布置。
+
+【英文台词】
+人物只用自然、清晰的英语说一次下面双引号内的完整台词：
+"I used to spend ages organizing my notes. Now I put everything in one place and save time."
+
+【时间轴】
+0.00–0.40 秒：直视镜头，嘴唇自然闭合，轻轻吸气。
+0.40–7.40 秒：以自然对话语速说出上述完整英文台词，只说一次。嘴唇、下颌和面部肌肉与每一个发音同步，句号处短暂停顿。中间自然眨眼一次，头部只有轻微点动。
+7.40–8.00 秒：说完最后一个词后自然闭嘴，直视镜头，嘴角轻微放松。
+
+【声音】
+近距离收音，清晰、干燥的成年男性英语人声位于主要音轨，音量稳定，只有极轻微的室内底噪。无背景音乐，无其他说话人，无回声。
+
+【画质】
+保持手机前置直出质感，保留自然皮肤纹理、轻微肤色不均、暗部噪点和不均匀室内光线。
+
+【口型与画面负面限制】
+禁止口型与声音不同步、禁止口型提前或滞后、禁止嘴唇漂移、禁止嘴型左右变形、禁止牙齿闪烁或变形、禁止重复台词、禁止漏词、禁止添加台词、禁止其他人声、禁止说完后继续动嘴、禁止手或头发遮嘴、禁止换脸、禁止耳机线消失、禁止切镜、禁止推拉镜头、禁止美颜磨皮、禁止背景音乐、禁止文字、字幕、水印、Logo。
+```
+
+### Other durations / 其他时长
+
+Replace the duration, the quoted dialogue, and the full timeline together. Keep the remaining blocks.
+
+替换时长时，同时替换双引号内的台词和完整时间轴，其余部分保留。
+
+**6 seconds / 6 秒**
+
+```text
+"I put all my notes in one place, and now everything is easier to find."
+0.00–0.40 秒：直视镜头，嘴唇闭合。
+0.40–5.40 秒：自然清晰地说出完整英文台词一次，口型与声音同步。
+5.40–6.00 秒：自然闭嘴，直视镜头。
+```
+
+**10 seconds / 10 秒**
+
+```text
+"I used to spend ages organizing my notes. Now I put everything in one place, and I can find what I need."
+0.00–0.40 秒：直视镜头，嘴唇闭合。
+0.40–9.30 秒：自然清晰地说出完整英文台词一次，口型与声音同步。
+9.30–10.00 秒：自然闭嘴，直视镜头。
+```
+
+**Editing / 剪辑：** Keep the spoken voice in CapCut and lower the separate BGM underneath it. Listen to the full clip and check lip sync at normal speed. If the lips drift, shorten the dialogue and regenerate only that clip.
+
+**剪辑：** 在剪映中保留人声，将单独添加的背景音乐压低。以正常速度检查完整视频的口型；如果口型漂移，缩短台词并只重新生成该段。
+
+---
+
+## Template C: Multi-Segment Continuation (>10s / Multi-Cut)
+
+### C1. Split the reference / 拆分原片
+
+**English:** Use `scene_cuts` in `analysis/report.json` and verify each cut on the contact sheet. Split at existing cuts first. Divide any remaining shot longer than 10 seconds into segments of at most 10 seconds. End continuous segments near a brief pause or stable pose, never in the middle of a spoken word.
+
+**中文：** 查看 `analysis/report.json` 中的 `scene_cuts`，并结合联系表核对切镜位置。优先在原有切镜处拆分；单个镜头超过 10 秒时，再拆成每段不超过 10 秒的片段。连续镜头尽量在短暂停顿或稳定姿势处拆分，不要在一个词说到一半时拆开。
+
+Example 22-second sequence / 22 秒示例：
+
+| Segment | Source time / 原片时间 | Duration | Starting image / 起始图 |
+| --- | --- | --- | --- |
+| 1 | 0–8s | 8s | Original opening still / 原创开头首帧 |
+| 2 | 8–16s | 8s | Last frame of generated segment 1 / 生成第 1 段的末帧 |
+| 3 | 16–22s | 6s | New still for the new shot / 新镜头的独立首帧 |
+
+Identity, clothing, and background can drift after several chained generations. Prefer short chains, or insert real product footage between generated shots.
+
+连续续接多段后，人物、服装和背景可能逐渐漂移。尽量减少连续续接次数，或在生成镜头之间插入真实产品录屏。
+
+### C2. Extract the last frame / 提取末帧
+
+This saves the final decoded frame of the previous generated segment. Review it before uploading. If it is blurry or distorted, regenerate that segment or use a clean earlier frame and trim the previous segment to that frame.
+
+以下命令保存上一段生成视频的最后一个解码帧。上传前检查画面；如果模糊或变形，重做该段，或改用前面干净的一帧，并把上一段裁到该帧结束。
+
+```bash
+ffmpeg -y -sseof -1 -i segment1.mp4 -map 0:v:0 -an -vf reverse -frames:v 1 -update 1 segment2_frame0.png
+```
+
+For a new shot at an existing cut, generate a separate first frame using the approved opening still as identity reference, already showing the new shot's pose and framing.
+
+如果是原片切镜处的新镜头，以已确认的开头首帧作为人物参考，单独生成一张已经处于新镜头姿势和构图的首帧。
+
+### C3. Identity and outfit lock / 人物与服装锁定
+
+**Copy this block verbatim into every segment.** Customize it once before the first segment, then do not paraphrase it.
+
+**将下面整段原样复制到每一段。** 只在生成第一段前按实际人物修改一次，之后不要改写。
+
+```text
+【全片固定人物与穿搭】
+同一位约 25 岁的原创成年东亚女性：深棕色及肩凌乱长发，额前碎刘海，浅灰色圆领长袖卫衣，双耳佩戴白色有线耳机，细白线沿脖子两侧向下垂落。保留自然皮肤毛孔、轻微肤色不均和淡淡黑眼圈。场景为同一间室内卧室，背景是浅色墙面和画面左侧的米白色窗帘。画面前方有偏冷的笔记本电脑屏幕光，室内另有约 3200K 的暖色环境光。保持手机前置直出质感、轻微暗部噪点和轻微 720p 压缩。
+```
+
+### C4. Segment 1 / 第 1 段
+
+Create the opening still with Template A1, adjusting clothing to match the lock block. Upload `hook_frame0.png`.
+
+按模板 A1 制作开头首帧，并将服装调整为与锁定描述一致。上传 `hook_frame0.png`。
+
+```text
+严格以上传图片作为第 0 帧，锁定人物、发型、穿搭、耳机、背景、光线和皮肤质感。
+生成第 1 段：8.0 秒、9:16 竖屏、720p、24fps，写实手机前置视频，一镜到底。所有方向以观看者视角为准。
+
+【全片固定人物与穿搭】
+同一位约 25 岁的原创成年东亚女性：深棕色及肩凌乱长发，额前碎刘海，浅灰色圆领长袖卫衣，双耳佩戴白色有线耳机，细白线沿脖子两侧向下垂落。保留自然皮肤毛孔、轻微肤色不均和淡淡黑眼圈。场景为同一间室内卧室，背景是浅色墙面和画面左侧的米白色窗帘。画面前方有偏冷的笔记本电脑屏幕光，室内另有约 3200K 的暖色环境光。保持手机前置直出质感、轻微暗部噪点和轻微 720p 压缩。
+
+【节奏】
+按 120 BPM 的节奏设计动作，每拍 0.5 秒，每 4 拍 2 秒。动作幅度保持克制，不需要每个人物动作都跳动。
+
+【时间轴】
+0.00–2.00 秒：直视镜头，眉头轻皱，嘴唇闭合。
+2.00–4.00 秒：自然眨眼一次，头部向画面右侧轻偏约 2 度。
+4.00–6.00 秒：视线缓慢移向画面下方的桌面，头部保持基本不动。
+6.00–8.00 秒：保持看向桌面的姿势，轻微呼气，最后 0.5 秒稳定停留。
+
+【声音】
+只有安静室内微弱底噪。无对白，无背景音乐。
+【负面限制】
+禁止换脸、禁止改变发型或服装、禁止耳机线消失、禁止背景变化、禁止翻白眼、禁止开口说话、禁止切镜、禁止突然变焦、禁止美颜磨皮、禁止文字、字幕、水印、Logo。
+```
+
+### C5. Segment 2, continuous continuation / 第 2 段，连续续接
+
+Upload `segment2_frame0.png`. Each prompt uses a local timeline starting at 0.00s.
+
+上传 `segment2_frame0.png`。每一段的时间轴都从本段的 0.00 秒重新开始。
+
+```text
+严格以上传图片作为第 0 帧，这是上一段视频的最后一帧。从上一段结束时的姿势、视线、头部角度和构图无缝继续，锁定人物、发型、穿搭、耳机、背景、光线和皮肤质感。
+生成第 2 段：8.0 秒、9:16 竖屏、720p、24fps，写实手机前置视频，一镜到底。所有方向以观看者视角为准。
+
+【全片固定人物与穿搭】
+同一位约 25 岁的原创成年东亚女性：深棕色及肩凌乱长发，额前碎刘海，浅灰色圆领长袖卫衣，双耳佩戴白色有线耳机，细白线沿脖子两侧向下垂落。保留自然皮肤毛孔、轻微肤色不均和淡淡黑眼圈。场景为同一间室内卧室，背景是浅色墙面和画面左侧的米白色窗帘。画面前方有偏冷的笔记本电脑屏幕光，室内另有约 3200K 的暖色环境光。保持手机前置直出质感、轻微暗部噪点和轻微 720p 压缩。
+
+【节奏】
+延续 120 BPM 节奏，每拍 0.5 秒，每 4 拍 2 秒。起始节拍与上一段连续，动作幅度克制。
+
+【时间轴】
+0.00–2.00 秒：延续上一帧看向画面下方桌面的姿势，停留片刻。
+2.00–4.00 秒：缓慢抬起视线回到镜头，头部恢复自然直立。
+4.00–6.00 秒：直视镜头，自然眨眼一次，眉头放松。
+6.00–8.00 秒：嘴角出现很轻的笑意，嘴唇保持闭合，最后 0.5 秒稳定停留。
+
+【声音】
+只有与上一段相同的安静室内微弱底噪。无对白，无背景音乐。
+【负面限制】
+禁止重新开始或重复上一段动作、禁止姿势跳变、禁止换脸、禁止改变发型或服装、禁止耳机线消失、禁止背景变化、禁止翻白眼、禁止开口说话、禁止切镜、禁止突然变焦、禁止美颜磨皮、禁止文字、字幕、水印、Logo。
+```
+
+### C6. Segment 3, new shot at a cut / 第 3 段，切镜后的新镜头
+
+For the 6-second ending, use the separate ending first-frame prompt in A4, matching the light grey long-sleeve sweatshirt. Upload `ending_frame0.png`.
+
+6 秒结尾使用 A4 的独立结尾首帧提示词，并将服装改为浅灰色长袖卫衣。上传 `ending_frame0.png`。
+
+```text
+严格以上传的独立结尾首帧作为第 0 帧，锁定人物、发型、穿搭、耳机、背景、光线和皮肤质感。这是切换后的新镜头，画面右侧的手已经搭在额头右侧发际线上。
+生成第 3 段：6.0 秒、9:16 竖屏、720p、24fps，写实手机前置视频。本段内部一镜到底。
+
+【全片固定人物与穿搭】
+同一位约 25 岁的原创成年东亚女性：深棕色及肩凌乱长发，额前碎刘海，浅灰色圆领长袖卫衣，双耳佩戴白色有线耳机，细白线沿脖子两侧向下垂落。保留自然皮肤毛孔、轻微肤色不均和淡淡黑眼圈。场景为同一间室内卧室，背景是浅色墙面和画面左侧的米白色窗帘。画面前方有偏冷的笔记本电脑屏幕光，室内另有约 3200K 的暖色环境光。保持手机前置直出质感、轻微暗部噪点和轻微 720p 压缩。
+
+【节奏】
+延续 120 BPM，每拍 0.5 秒，每 4 拍 2 秒。
+
+【时间轴】
+0.00–2.00 秒：手保持扶额姿势，双眼直视镜头，瞳孔居中，表情平淡。
+2.00–4.00 秒：自然快速眨眼一次，随后继续直视镜头，手不移动。
+4.00–6.00 秒：轻微呼气，保持扶额和直视镜头，稳定收尾。
+
+【声音】
+只有安静室内微弱底噪。无对白，无背景音乐。
+【负面限制】
+禁止抬手入画、禁止把手移开、禁止眼神下垂、禁止翻白眼、禁止手指畸形、禁止换脸、禁止改变发型或服装、禁止耳机线消失、禁止背景变化、禁止开口说话、禁止本段内部切镜、禁止美颜磨皮、禁止文字、字幕、水印、Logo。
+```
+
+### C7. Join and replace music in post / 后期拼接并替换背景音乐
+
+1. Compare each segment with its corresponding source section using `scripts/compare_clips.py`. For offset sections, pass source timestamps in `--times` and generated local timestamps in `--generated-times`.
+   使用 `scripts/compare_clips.py` 对比各段。原片与生成片时间不一致时，`--times` 填原片时间，`--generated-times` 填生成片内的时间。
+2. In CapCut, join the segments in order. Remove the duplicated first frame at each continuous join if it causes a visible pause. Match color and framing across cuts.
+   在剪映中按顺序拼接。连续衔接处如有重复帧造成停顿，删除后一段重复的首帧，并统一色彩和构图。
+3. Calculate the beat interval as `60 / BPM`. At **120 BPM**, one beat is **0.5s** and a four-beat bar is **2s**. Align cuts to beats where practical.
+   节拍间隔为 `60 / BPM`。**120 BPM** 时每拍 **0.5 秒**，四拍小节为 **2 秒**。尽量让切镜对齐节拍。
+4. Mute the generated audio on silent clips and add **one continuous, properly licensed BGM track** across the whole edit. For talking clips, keep the dialogue and lower the BGM beneath the voice. Add captions and end with short audio fades.
+   无台词片段静音生成音频，在整条成片上添加**一条连续且有合法使用权限的背景音乐**。口播片段保留人声并压低背景音乐。最后添加字幕，并为音乐做短淡入淡出。
