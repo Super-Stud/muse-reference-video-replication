@@ -25,6 +25,42 @@ Choose the template that matches the measured reference shot. All directions are
 
 ---
 
+## Talking-Head Language Decision
+
+Choose by the language the audience will hear. / 按观众最终听到的口播语言选择路线。
+
+### English → Muse Video 2 native lip-sync / 英文原生对口型
+
+- Use Template B or Template E. Put the exact English dialogue once inside straight double quotes.
+- Before generation, run `python3 scripts/check_talking_clip.py --dialogue "Your English line here." --duration 8`. Fix warnings before generating.
+- After generation, run `python3 scripts/check_talking_clip.py --video /path/to/generated.mp4 --expected-dialogue "Your English line here."`, then listen and check the mouth.
+
+### Chinese or other non-English → external audio / 中文或其他非英语口播
+
+**Do not ask Muse to generate native Chinese or other non-English lip-sync.** Generate the silent base clip below, then choose one option:
+
+1. **Voiceover:** Add external narration in one fixed voice, or record narration in CapCut, and add captions in the final language.
+2. **Dedicated lip-sync:** Send the silent base clip and the final external audio to a separate lip-sync tool. Check mouth sync and the final word afterward.
+
+**不要让 Muse 直接生成中文或其他非英语的原生对口型。** 先生成下面的无台词底片，再使用同一个固定音色的外部配音或剪映旁白并添加字幕，或者把底片和最终音频交给专门的外部对口型工具。
+
+```text
+严格以上传图片作为第 0 帧，锁定同一人物的脸、发型、服装、室内背景、光线和手机前置肤质。
+生成 6.0 秒、9:16 竖屏、720p、24fps 的写实一镜到底手机自拍。
+
+0.00–2.00 秒：直视镜头，轻微点头，双手在胸前做小幅度自然手势。
+2.00–2.30 秒：自然眨眼一次，眨完继续直视镜头。
+2.30–6.00 秒：继续小幅手势或保持平静反应，最后 0.5 秒动作放缓并保持稳定。
+
+全程嘴部清晰可见，嘴唇自然闭合，不说话，不做说话口型。保持胸部以上构图和轻微手持微晃。
+声音：只有安静的室内底噪，无对白，无背景音乐。
+禁止开口说话、禁止对口型、禁止翻白眼、禁止手指畸形、禁止手遮住嘴、禁止换脸、禁止切镜、禁止文字、字幕、水印。
+```
+
+For non-English audio QA, run `python3 scripts/check_talking_clip.py --video /path/to/final.mp4 --skip-asr` to measure volume, delays, and ending cutoff. The dialogue budget and automatic transcription in this script are designed for English; verify other languages by listening.
+
+---
+
 ## Template A: Silent Micro-Expression UGC Hook (4–6s)
 
 ### A1. Opening first frame / 开头首帧
@@ -121,16 +157,19 @@ Trim a stable 1–2 seconds in CapCut. / 在剪映中截取稳定的 1–2 秒�
 
 ## Template B: English Talking-Head Lip-Sync (6–10s)
 
-**English:** Use Muse Video 2 native English speech for a short product introduction. Put only the exact spoken words inside straight double quotes. Write the dialogue once so the model does not repeat it. Keep a single speaker, with the mouth fully visible.
+**English:** Template B is for English dialogue only; use Muse Video 2 native English speech for a short product introduction. For Chinese or other languages, follow the [language decision](#talking-head-language-decision). Put only the exact spoken words inside straight double quotes. Write the dialogue once so the model does not repeat it. Keep a single speaker, with the mouth fully visible.
 
-**中文：** 短口播使用 Muse Video 2 原生英文语音。只有需要说出的原文才放进英文直双引号中。台词只写一次，避免模型重复说话。保持单人说话，嘴部始终清晰可见。
+**中文：** 模板 B 仅用于英文台词，短口播使用 Muse Video 2 原生英文语音。中文或其他语言请使用上面的非英语路线。只有需要说出的原文才放进英文直双引号中。台词只写一次，避免模型重复说话。保持单人说话，嘴部始终清晰可见。
 
 ### Dialogue length / 台词长度
 
 - **Stable lip-sync default, 8 seconds:** 15–22 English words.
 - **6 seconds:** about 11–16 words.
 - **10 seconds:** about 19–26 words.
-- Measured study/productivity talking-head clips often speak faster, about **180–280 words per minute**. At that pace, 4 seconds is about 12–19 words, 6 seconds about 18–28 words, and 8 seconds about 24–37 words. Match the source pace only if the mouth stays in sync. If the lips drift, shorten the line toward the stable default.
+- Maximum generated-dialogue budget: 12 words at 4s, 18 at 6s, 22 at 8s, and 26 at 10s. Check with `scripts/check_talking_clip.py` before generating. Add an internal comma, period, dash, or question mark when the line has 14 or more words.
+- **Evidence level:** The English lip-sync word budget (15–22 words per 8 seconds; target pace 2.5–3.0 words/sec) is a conservative engineering guideline, not a measured Muse limit. The live Muse clips reviewed so far were silent reactions. Calibrate this budget after the first live English talking-head baseline by comparing the generated audio and lip sync with the prompt.
+- 上述英文词数是保守的经验建议，完成第一条 Muse 实际英文口播后，应根据成片校准。
+- Measured study/productivity talking-head clips often speak faster, about **180–280 words per minute**. At that pace, 4 seconds is about 12–19 words, 6 seconds about 18–28 words, and 8 seconds about 24–37 words. Do not copy that measured pace into the generation prompt by default. Start with the conservative budget; if the lips drift, shorten the line further.
 - A silent reaction hook can still have music. Check the audio content hint and listen before writing dialogue.
 - Read the line aloud before generating. Leave roughly 0.3–0.5 seconds before speaking and a short pause at the end. Long words need more time.
 - 生成前先把台词朗读一遍。开头留约 0.3–0.5 秒，结尾留短暂停顿。长单词较多时减少词数。
@@ -200,7 +239,7 @@ Replace the duration, the quoted dialogue, and the full timeline together. Keep 
 9.30–10.00 秒：自然闭嘴，直视镜头。
 ```
 
-**Editing / 剪辑：** Keep the spoken voice in CapCut and lower the separate BGM underneath it. Listen to the full clip and check lip sync at normal speed. If the lips drift, shorten the dialogue and regenerate only that clip.
+**Editing / 剪辑：** Run `python3 scripts/check_talking_clip.py --video /path/to/generated.mp4 --expected-dialogue "Your English line here."`. Keep the spoken voice in CapCut and lower the separate BGM underneath it. Listen to the full clip and check lip sync at normal speed. If the lips drift, shorten the dialogue and regenerate only that clip.
 
 **剪辑：** 在剪映中保留人声，将单独添加的背景音乐压低。以正常速度检查完整视频的口型；如果口型漂移，缩短台词并只重新生成该段。
 
@@ -417,11 +456,35 @@ Vertical 9:16 casual smartphone shot from across the desk. Leave headroom: the t
 
 ## Template E: Hand-Gesture Talking-Head Cutback
 
-**English:** Use this when the presenter talks to the camera with hand gestures, cuts to a screen demo, and later cuts back to the same person still talking. This batch did not contain a walk-and-talk shot, so do not add walking unless the reference actually walks. Generate the opening talk and the cutback as separate clips. Give the cutback its own first frame, already mid-gesture, so frame 0 is not a copy of the opening.
+**English:** Use this when the presenter talks to the camera with hand gestures, cuts to a screen demo, and later cuts back to the same person. This batch did not contain a walk-and-talk shot, so do not add walking unless the reference actually walks. Generate the opening and the cutback as separate clips. Give the cutback its own first frame, already mid-gesture or already in the ending pose, so frame 0 is not a copy of the opening. Native Muse speech here is English only; for other languages use the [language decision](#talking-head-language-decision).
 
-**中文：** 出镜人口播并做手势，中间切到屏幕演示，后面再切回同一人继续说话时使用。这批样本里没有边走边说的镜头，原片没有走路就不要加走路。开头口播和切回镜头分开生成。切回镜头单独做一张已经处于手势中的首帧，避免第 0 帧和开头重复。
+**中文：** 出镜人口播并做手势，中间切到屏幕演示，后面再切回同一人时使用。这批样本里没有边走边说的镜头，原片没有走路就不要加走路。开头口播和切回镜头分开生成。切回镜头单独做一张已经处于手势中的首帧，避免第 0 帧和开头重复。
 
-### E1. Opening first frame / 开头首帧
+### Choose a voice branch before generating / 生成前选择声音分支
+
+| Branch | When to use | Workflow |
+| --- | --- | --- |
+| **Branch E1 (Recommended — Single Voice Track)** | Default for English; also use for Chinese and other non-English voiceover | Only the opening speaks on camera, or use one external voiceover across the whole video. The middle screen demo and ending cutback share one continuous voiceover track. The ending person is a silent nod, reaction, or forehead-hand shot based on [A4](#a4-separate-ending-first-frame-and-gaze-lock--独立结尾首帧与眼神锁定). |
+| **Branch E2 (Both Ends Speak in Muse)** | English only, when the ending person must visibly speak | Reuse the exact same voice/mic/room description in both Muse prompts. Normalize both voice clips to **-16 LUFS**, then add one continuous light BGM bed in CapCut. |
+
+**分支 E1（推荐）：** 只有开头人物出镜说话，或整条视频使用同一条外部旁白。中间屏幕演示和结尾切回共用一条连续旁白，结尾人物闭嘴点头、做出反应或扶额（模板 A4）。整条都用外部旁白时，音色最一致；如果开头保留 Muse 人声，外部旁白要尽量匹配开头音色。
+
+**分支 E2：** 开头和结尾都由 Muse 生成英文对口型。两段提示词原样复制下面的声音锁定描述。生成后分别检查两段，在剪映中把两段人声统一为 -16 LUFS，并铺一条连续的轻背景音乐。如果两段音色仍像不同的人，改用分支 E1。
+
+**Voice lock for Branch E2 / 分支 E2 声音锁定：** Copy verbatim into both prompts, adapting it to the character before the first generation. If you change it, change both prompts identically.
+
+```text
+【声音】
+清晰的近距离成年女性英语人声，音高中等，语气温和自然，麦克风距离约 30 厘米，声音干燥、音量稳定，只有极轻微的安静室内底噪。无背景音乐，无其他人声，无回声。
+```
+
+To normalize an extracted voice track outside the editor, run FFmpeg for each voice clip:
+
+```bash
+ffmpeg -i /path/to/opening.mp4 -vn -af loudnorm=I=-16:TP=-1.5:LRA=11 -ar 48000 -c:a pcm_s16le /path/to/opening_voice.wav
+```
+
+### E — Opening first frame / 开头首帧
 
 Save as `talk_gesture_frame0.png`.
 
@@ -431,9 +494,9 @@ Use the uploaded real smartphone photo only as a texture reference for camera te
 Vertical 9:16 casual smartphone front-camera shot, chest-up. Top of the head near 5% of the height, eyes near 24%, mouth near 36%. Both hands are visible in the lower third, relaxed in front of the chest. She looks straight into the lens, mouth slightly open as if about to speak. Soft window light from one side and warm room light. Natural skin, mild phone grain. No beauty filter, no studio lighting, no text, no subtitles, no watermark.
 ```
 
-### E2. Opening talking clip, about 8 seconds / 开头口播，约 8 秒
+### E — Opening talking clip, about 8 seconds / 开头口播，约 8 秒
 
-The quoted line has 21 words. Use it only if the source is a fast talking hook. Shorten it if lip sync drifts.
+The quoted line has 21 words. Use it only if the source is a fast talking hook. Shorten it if lip sync drifts. Run `scripts/check_talking_clip.py` before and after generation. If the whole video uses one external voiceover, or the dialogue is not English, replace this opening with the silent base clip from the [language decision](#talking-head-language-decision).
 
 ```text
 严格以上传图片作为第 0 帧，锁定同一人物、扎起的长深色头发、黑色背心、室内背景、侧窗光和手机前置肤质。
@@ -452,7 +515,7 @@ The quoted line has 21 words. Use it only if the source is a fast talking hook. 
 7.40–8.00 秒：说完后闭嘴，手停在胸前，直视镜头。
 
 【声音】
-清晰的近距离英语人声。无背景音乐，无其他人声。
+清晰的近距离成年女性英语人声，音高中等，语气温和自然，麦克风距离约 30 厘米，声音干燥、音量稳定，只有极轻微的安静室内底噪。无背景音乐，无其他人声，无回声。
 
 【负面限制】
 禁止口型不同步、禁止重复台词、禁止手遮嘴、禁止多指或手指粘连、禁止手突然冻住不动、禁止走路、禁止换脸、禁止切镜、禁止美颜磨皮、禁止文字、字幕、水印、Logo。
@@ -462,26 +525,61 @@ If the source opening talk is longer than 10 seconds, split it with Template C a
 
 如果原片开头口播超过 10 秒，用模板 C 拆段，并从上一段末帧续接。实测开头口播约 14 秒，需要拆成两段。
 
-### E3. Cutback first frame and clip / 切回首帧与视频
+### E — Cutback first frame and clip / 切回首帧与视频
 
 Generate a new still from the opening still as identity reference. Change the hand pose and a slight head angle, and keep the eyes on the lens. Save as `cutback_frame0.png`.
 
 以开头首帧作为人物参考，另生成一张切回首帧。改变手势和轻微头部角度，眼睛仍看镜头。保存为 `cutback_frame0.png`。
 
+#### Branch E1 cutback: silent reaction / 分支 E1：无台词结尾
+
+Use [Template A4](#a4-separate-ending-first-frame-and-gaze-lock--独立结尾首帧与眼神锁定), replacing its character and outfit details with this presenter, or use the chest-up alternative below. The hand must already be in position.
+
+使用模板 A4 并替换为当前人物的外貌和服装，或使用下面的胸部以上版本。手从第一帧起就应保持在指定位置。
+
+```text
+严格以上传的切回首帧作为第 0 帧。这是屏幕演示之后切回的新镜头，双手已经停在胸前，不要重新把手从画面外抬进来。
+锁定同一人物、扎起的长深色头发、黑色背心、室内光线和手机肤质。
+生成 4.0 秒、9:16 竖屏、720p、24fps 的写实视频，一镜到底。构图仍是胸部以上，眼睛约在画面高度 24%。
+
+0.00–1.80 秒：直视镜头，轻微点头一次，双手只做很小的自然动作。
+1.80–2.10 秒：自然快速眨眼一次，眨完立刻恢复直视镜头。
+2.10–4.00 秒：保持直视镜头和轻微微笑，动作逐渐稳定。
+
+全程嘴唇自然闭合，不说话。
+声音：只有安静室内微弱底噪，无配乐，无对白。
+禁止重复开头第一帧的姿势、禁止手从画外重新抬入、禁止开口说话、禁止对口型、禁止手指畸形、禁止眼神下垂、禁止换脸、禁止切镜、禁止文字、字幕、水印。
+```
+
+**Branch E1 edit / 分支 E1 剪辑：** Record or generate one external voiceover track for the screen demo and the cutback together, using the same fixed voice throughout. If needed, use that single external track for the opening too. Mute the generated audio on the screen demo and the silent cutback, and let the voiceover continue across the cut without restarting.
+
+为屏幕演示和结尾切回录制或生成同一条连续旁白，全程使用固定音色；也可以让开头一起使用这条旁白。静音中间屏幕和结尾无台词片段的原始音频，旁白跨镜头连续播放。
+
+#### Branch E2 cutback: both ends speak / 分支 E2：首尾都说话
+
+The cutback line below has 9 words in 4 seconds. / 下面的切回台词为 4 秒、9 个英文单词。
+
 ```text
 严格以上传的切回首帧作为第 0 帧。这是屏幕演示之后切回的新镜头，手已经停在胸前的讲解位置，不要重新把手从画面外抬进来。
-锁定同一人物、发型、黑色背心、室内光线和手机肤质。
+锁定同一人物、扎起的长深色头发、黑色背心、室内光线和手机肤质。
 生成 4.0 秒、9:16 竖屏、720p、24fps 的写实英文口播，一镜到底。构图仍是胸部以上，眼睛约在画面高度 24%。
 
-0.00–3.50 秒：直视镜头，继续用自然英语说一次："If you still need this, save the video and try it before your next exam." 双手做很小的收尾手势，不遮嘴。
-3.50–4.00 秒：说完闭嘴，保持直视镜头。
+0.00–3.30 秒：直视镜头，继续用自然英语说一次："Save this video, and try it before your exam." 双手做很小的收尾手势，不遮嘴。
+3.30–4.00 秒：说完闭嘴，保持直视镜头。
+
+【声音】
+清晰的近距离成年女性英语人声，音高中等，语气温和自然，麦克风距离约 30 厘米，声音干燥、音量稳定，只有极轻微的安静室内底噪。无背景音乐，无其他人声，无回声。
 
 禁止重复开头第一帧的姿势、禁止手从画外重新抬入、禁止口型漂移、禁止手指畸形、禁止眼神下垂、禁止换脸、禁止切镜、禁止文字、字幕、水印。
 ```
 
-**Edit / 剪辑：** Keep the spoken voice. Put the real screen recording between the opening talk and the cutback. The measured cutback was about 3–5 seconds.
+**Branch E2 edit / 分支 E2 剪辑：** Check the opening and cutback separately with `scripts/check_talking_clip.py`. Normalize both voice clips to **-16 LUFS** in CapCut or with the FFmpeg command above. If the screen demo also needs narration, use a matching external voice. Lay one continuous light BGM bed under all three parts.
 
-保留人声。把真实屏幕录制放在开头口播和切回镜头之间。实测切回镜头大约 3–5 秒。
+分别检查开头和切回镜头。在剪映中或使用上面的 FFmpeg 命令，将两段人声统一为 **-16 LUFS**。如果中间屏幕需要旁白，使用相近的外部音色。整条视频铺一条连续的轻背景音乐。
+
+**Edit / 剪辑：** Keep the chosen spoken voice. Put the real screen recording between the opening and the cutback. The measured cutback was about 3–5 seconds. For another cutback duration, rewrite the timeline and recheck any dialogue.
+
+保留所选人声。把真实屏幕录制放在开头镜头和切回镜头之间。实测切回镜头大约 3–5 秒。改变切回时长时，重写时间轴并重新检查台词。
 
 ---
 
@@ -494,6 +592,8 @@ Generate a new still from the opening still as identity reference. Change the ha
 | Gaze drifts downward | Fix the still first so both pupils are centered on the lens. Then repeat "eyes look straight into the lens, not downward" in the video prompt. |
 | Eyes reopen fully after a blink | Write: after the blink, the upper eyelids do not fully lift; the eyes stay slightly narrowed. |
 | Hands freeze, melt, or grow extra fingers | Keep gestures small and continuous. Require normal finger count. If the ending hand is already in place, say it stays there and does not lift into frame. |
+| Spoken words missing or final word cut off | Run `scripts/check_talking_clip.py` on the generated clip. Remove words or regenerate with the final 0.5 seconds silent. |
+| Voice changes between opening and cutback | Use Branch E1. For Branch E2, repeat the identical voice lock, normalize to -16 LUFS, and use one continuous BGM. |
 | Lip-sync drift, repeated words, mouth keeps moving | Put the exact line once in straight quotes. Match word count to duration. If it drifts, shorten the line and regenerate only that clip. |
 | Studio polish, smooth skin, beauty light | Ask for phone front-camera grain, slight compression, uneven indoor light, natural under-eye shadow. Add 10–15% grain in the editor if still too clean. |
 | Opening and ending start on the same frame | Make a separate ending or cutback still, same identity, different pose already in place. |

@@ -13,6 +13,7 @@ Run commands from the installed skill directory, or replace `scripts/` with the 
 
 - [`scripts/analyze_ref.py`](scripts/analyze_ref.py) measures the source and exports analysis files.
 - [`scripts/compare_clips.py`](scripts/compare_clips.py) builds source-versus-generated contact sheets.
+- [`scripts/check_talking_clip.py`](scripts/check_talking_clip.py) checks English dialogue length before generation and talking-head audio afterward.
 - [`references/templates.md`](references/templates.md) contains complete bilingual-guided prompts: A for silent micro-expression hooks (4–6s), B for English lip-sync (6–10s), C for multi-segment or multi-cut videos (>10s), D for a desk POV exam hook, and E for a hand-gesture talking-head cutback. It also has an archetype matrix and an AI-tell lookup table.
 
 ## 1. Pick the Reference Video
@@ -54,10 +55,10 @@ Upload order: **image first, text second**.
 
 Select a template from [`references/templates.md`](references/templates.md) and adapt it to the measured shot:
 - **Template A:** silent close-up micro-expression hook, 4–6 seconds.
-- **Template B:** English talking-head lip-sync, 6–10 seconds. Use only when the intended clip has spoken dialogue.
+- **Template B:** English talking-head lip-sync, 6–10 seconds. Use only when the final spoken dialogue is English. For Chinese or other non-English dialogue, use the non-English route below.
 - **Template C:** longer or multi-cut videos. Split at cuts or into segments of at most 10 seconds, continue continuous shots from the previous generated segment's last frame, and repeat the identity/outfit lock block verbatim.
 - **Template D:** desk or dorm POV exam hook. The person shot is about 4 seconds, often looking down at a foreground laptop and then up toward the lens. Add the POV caption in the editor, then cut to real screen footage.
-- **Template E:** hand-gesture talking head that cuts to a screen and later cuts back to the same person. Use a separate cutback first frame. Do not add walking unless the reference walks.
+- **Template E:** hand-gesture talking head that cuts to a screen and later cuts back to the same person. Use a separate cutback first frame and choose Branch E1 (single voice track, recommended) or Branch E2 (both ends speak in Muse). Do not add walking unless the reference walks.
 
 Rules:
 - First sentence locks the uploaded image as frame 0 (identity, hair, outfit, earphones, lighting, skin).
@@ -68,6 +69,44 @@ Rules:
 - Lock 2–3 constant anchors (e.g., wired earphones & cords, bangs, closed mouth).
 - Always specify the audio layer (even if quiet room tone, no music, no speech).
 - Include a negative list.
+
+### Talking-Head Decision by Language
+
+Choose the route from the **language of the final spoken dialogue**, not the language used to write the prompt.
+
+| Final dialogue | Required route |
+| --- | --- |
+| **English** | Use Muse Video 2 native lip-sync with Template B or E. Before generating, run `scripts/check_talking_clip.py --dialogue ... --duration ...` and fix any warning. After generating, run `scripts/check_talking_clip.py --video ... --expected-dialogue ...`. |
+| **Chinese or any other non-English language** | Do not use Muse native lip-sync. Follow the [talking-head language decision](references/templates.md#talking-head-language-decision) and generate a silent base clip. Then choose either (i) external voiceover in one fixed voice, or narration recorded in the editor, plus captions, or (ii) a dedicated external lip-sync tool using the final audio. |
+
+### Multi-Segment Voice Continuity
+
+When the edit goes from **opening person → screen demo → ending person cutback**, choose one branch before generating:
+
+- **Branch E1 (Recommended — Single Voice Track):** Only the opening person speaks on camera, or the entire video uses one external voiceover. The middle screen demo and ending cutback share one continuous voiceover track. The ending is a silent nod, reaction, or forehead-hand shot from Template A4, adapted to the same character and framing. Mute the generated audio on the silent clips.
+- **Branch E2 (Both Ends Speak in Muse):** English only. Paste the exact same voice, microphone, and room-tone description into both the opening and cutback prompts. Check each generated clip separately. In CapCut, normalize both voice clips to **-16 LUFS** and lay **one continuous light BGM** underneath the whole edit. If the two voices still sound like different people, switch to Branch E1.
+
+### Talking-Head Precheck and Audio QA
+
+[`scripts/check_talking_clip.py`](scripts/check_talking_clip.py) needs only Python 3.9+ and, for video checks, FFmpeg/ffprobe.
+
+Before generating:
+
+```bash
+python3 scripts/check_talking_clip.py --dialogue "I used to spend ages organizing my notes, and now I put everything in one place." --duration 8
+```
+
+After generating:
+
+```bash
+python3 scripts/check_talking_clip.py --video /path/to/generated.mp4 --expected-dialogue "I used to spend ages organizing my notes, and now I put everything in one place."
+```
+
+Run either mode alone, or combine them with `--dialogue`, `--duration`, and `--video`. Add `--json` for machine-readable output. The dialogue check warns when the line exceeds the word budget or has 14 or more words without an internal pause. The video check measures volume, late starts, and a possible cutoff in the final 0.30 seconds. Optional local `faster-whisper` or `whisper` compares the transcript with the expected line. If neither is installed, audio measurements still run and the report says `asr_status: not_installed`; listen and verify the words manually.
+
+Maximum words: 12 at 4s, 18 at 6s, 22 at 8s, and 26 at 10s. For any duration from 4s upward, the script uses `floor(3 × duration)` up to 6s, `floor(18 + 2 × (duration − 6))` from 6s to 10s, and `floor(2.6 × duration)` above 10s, with a warning to split clips longer than 10s. Remove the number of words shown in the warning or move extra details to the screen-demo voiceover.
+
+**Evidence level:** The English lip-sync word budget (15–22 words per 8 seconds; target pace 2.5–3.0 words/sec) is a conservative engineering guideline, not a measured Muse limit. The live Muse clips reviewed so far were silent reactions. Calibrate this budget after the first live English talking-head baseline by comparing the generated audio and lip sync with the prompt.
 
 ### Opening Reaction Lessons
 - **Avoid "eye roll" wording** if the source only glances slightly up/aside; video models often exaggerate upward gaze into excessive exposed sclera.
@@ -89,6 +128,8 @@ The top row is the source and the bottom row is the generated clip. For an endin
 ```bash
 python3 scripts/compare_clips.py --source source.mp4 --generated ending.mp4 --times 17.3,17.8,18.3 --generated-times 0.3,0.8,1.3 --out compare_ending.jpg
 ```
+
+For English talking-head clips, also run the post-generation audio check above with the exact dialogue from that clip. Watch the mouth while listening: transcription and volume checks cannot prove that the lips match the audio.
 
 Inspect the comparison image and listen to both clips. Check:
 - Framing distance
@@ -115,6 +156,8 @@ Do not reuse the opening still for the ending cutback, or the repeated frame 0 l
 - Trim the opening and ending AI clips to match the source beat durations (e.g., 3s opening, 1.5s ending).
 - Insert real handheld smartphone footage of your product/app screen in the middle (slight natural hand shake feels authentic).
 - Mute the Muse audio track and add upbeat BGM. For Template B, keep usable dialogue and lower the BGM underneath the voice.
+- When trimming a talking clip, keep the complete final word and check the trimmed clip again.
+- For an opening person → screen demo → ending person edit, follow Branch E1 or Branch E2. For Chinese or other non-English dialogue, mute Muse audio, add the fixed-voice external narration or externally lip-synced audio, and add captions.
 - For multi-segment videos, follow Template C: remove duplicated join frames, align cuts to the beat, and lay one continuous BGM track across the edit.
 - Add a centered translucent dark caption bar with white text (~60% frame height).
 - Crop/zoom slightly if a generated clip is wider than the source, and add 10–15% grain if it looks too clean.
@@ -129,6 +172,8 @@ Use the fuller table in [`references/templates.md`](references/templates.md). Fi
 | Eye-roll sclera | Remove upward-roll wording; keep a tiny glance or eyes on the lens. |
 | Downward gaze | Correct the still first, then lock pupils on the lens in the video prompt. |
 | Frozen or malformed hands | Small continuous gestures, normal finger count; do not re-lift a hand that is already in place. |
+| Missing or cut-off final word | Run the post-generation talking-head check. Shorten the dialogue and leave the final 0.5 seconds silent. |
+| Voice changes between segments | Use Branch E1, or apply Branch E2 with identical voice descriptions, -16 LUFS normalization, and continuous BGM. |
 | Lip-sync drift | Exact line once in quotes; shorten the word count if the mouth drifts. Measured talking hooks were about 180–280 wpm, but stable lip-sync may need fewer words. |
 | Studio polish | Phone grain, slight compression, uneven indoor light; add grain in the edit if needed. |
 | Repeated frame 0 | Separate ending or cutback still, already in the later pose. |
@@ -137,7 +182,7 @@ Use the fuller table in [`references/templates.md`](references/templates.md). Fi
 
 1. Source breakdown: duration, frame rate, aspect ratio, beats, audio, and micro-actions.
 2. Opening first-frame step: ask for a real casual smartphone photo as a texture reference, then provide the English prompt for an original opening still.
-3. Muse video prompt, with the image uploaded first.
+3. Muse video prompt, with the image uploaded first. For talking-head videos, state the language route and, for cutbacks, Branch E1 or E2.
 4. If there is an ending person shot: a separate ending first-frame prompt and ending video prompt.
 5. CapCut assembly steps.
 6. After each generated clip: a comparison with the source and only the prompt changes needed.

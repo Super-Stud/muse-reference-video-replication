@@ -13,6 +13,7 @@ Turn a reference short video into an **original product or app promo** with Meta
 - **Automated measurement:** video metadata, aspect-ratio label, volume plus an approximate speech-versus-music hint, timestamped contact sheet, 10% coordinate grid with 5% edge ticks, candidate scene cuts, shot durations, and a before/after cut sheet.
 - **Realistic first frames:** use a casual real smartphone photo only as a texture reference to create an original person without the polished AI-portrait look.
 - **Five prompt templates:** silent micro-expression hooks, English talking-head lip-sync, multi-segment continuation, desk POV exam hooks, and hand-gesture talking-head cutbacks.
+- **Talking-head checks:** verify English dialogue length before generation, then check audio, possible cutoff, and optional local transcription afterward.
 - **Targeted visual QA:** compare frames at matching timestamps and fix only what differs.
 - **Separate endings:** create a new ending pose and lock the gaze in the still before animating it.
 - **CapCut assembly:** combine the generated shots with real product footage, captions, and music.
@@ -107,6 +108,36 @@ python3 scripts/compare_clips.py --source /path/to/source.mp4 --generated /path/
 
 Finish in CapCut by trimming the shots, adding real footage of your product, captions, and music.
 
+### Talking-head checks
+
+For **English** dialogue, use Muse Video 2 native lip-sync with Template B or E. Check the line before generating:
+
+```bash
+python3 scripts/check_talking_clip.py --dialogue "I used to spend ages organizing my notes, and now I put everything in one place." --duration 8
+```
+
+After generating, check the audio and compare it with the expected line:
+
+```bash
+python3 scripts/check_talking_clip.py --video /path/to/generated.mp4 --expected-dialogue "I used to spend ages organizing my notes, and now I put everything in one place."
+```
+
+Add `--json` for machine-readable output. You can also run both checks in one command by combining `--dialogue`, `--duration`, and `--video`.
+
+- **Before generation:** reports word count, words per second, words per minute, and missing internal pauses. The maximum is 18 words for 6 seconds, 22 for 8 seconds, and 26 for 10 seconds. These are conservative starting guidelines; calibrate them with your first live English talking-head clip.
+- **After generation:** reports duration, audio codec, volume, leading silence, and whether the final 0.30 seconds may cut off a word.
+- **Optional transcription:** install `faster-whisper` or `openai-whisper` to compare a local transcript with the expected dialogue. The first run may download a model if none is cached. Without either package, the script still checks the audio and reports `asr_status: not_installed`.
+
+```bash
+python3 -m pip install faster-whisper
+python3 scripts/check_talking_clip.py --video /path/to/generated.mp4 --skip-asr --json
+```
+
+A `PASS` or `WARN` verdict exits with code 0; add `--strict` to exit with code 2 on warnings. Invalid input exits with a nonzero code. Always listen to the clip and watch the lips.
+
+For **Chinese or other non-English** dialogue, generate a silent base clip and add a fixed-voice external narration with captions, or use a dedicated external lip-sync tool. For opening → screen demo → ending cutback, Template E offers **Branch E1** (recommended, one continuous voiceover across the middle and ending, with a silent ending person) and **Branch E2** (both ends speak in Muse, with identical voice descriptions, -16 LUFS normalization, and continuous light BGM). See [the language decision](references/templates.md#talking-head-language-decision) and [Template E](references/templates.md#template-e-hand-gesture-talking-head-cutback).
+
+
 ## Repository Structure
 
 ```text
@@ -118,7 +149,8 @@ muse-reference-video-replication/
 ├── requirements.txt          # Python dependency
 ├── scripts/
 │   ├── analyze_ref.py        # Measure and break down a reference video
-│   └── compare_clips.py      # Compare source and generated frames
+│   ├── compare_clips.py      # Compare source and generated frames
+│   └── check_talking_clip.py # Check dialogue budget and talking-head audio
 ├── references/
 │   └── templates.md          # Five prompt templates, archetype matrix, and AI-tell lookup
 └── assets/

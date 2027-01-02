@@ -13,6 +13,7 @@
 - **自动测量：** 获取视频信息、画幅比例标签，结合音量和近似的人声/音乐提示，生成带时间戳的抽帧拼图、带 5% 边缘刻度的 10% 坐标网格、候选切镜、镜头时长，以及切点前后对照图。
 - **真实感首帧：** 仅参考真人手机随手拍的质感，生成原创人物，避免精修的 AI 写真感。
 - **五套提示词模板：** 无台词微表情钩子、英文口播对口型、多段视频续接、书桌 POV 考试钩子、手势口播切回。
+- **口播检查：** 生成前检查英文台词长度，生成后检查音频、结尾截断，并可选择本地转写。
 - **针对性画面质检：** 对比相同时刻的画面，只修改不一致的地方。
 - **独立结尾：** 单独制作结尾姿势，先在静态图中锁定眼神，再生成视频。
 - **剪映合成：** 将生成镜头与真实产品录屏、字幕和音乐组合起来。
@@ -107,6 +108,36 @@ python3 scripts/compare_clips.py --source /path/to/source.mp4 --generated /path/
 
 最后在剪映中裁剪镜头，加入真实产品画面、字幕和音乐。
 
+### 口播检查
+
+**英文**口播使用模板 B 或 E，由 Muse Video 2 原生生成对口型。生成前先检查台词：
+
+```bash
+python3 scripts/check_talking_clip.py --dialogue "I used to spend ages organizing my notes, and now I put everything in one place." --duration 8
+```
+
+生成后检查音频，并与预期台词对比：
+
+```bash
+python3 scripts/check_talking_clip.py --video /path/to/generated.mp4 --expected-dialogue "I used to spend ages organizing my notes, and now I put everything in one place."
+```
+
+添加 `--json` 可输出便于程序读取的结果。也可以在同一条命令中同时使用 `--dialogue`、`--duration` 和 `--video`，一次完成两项检查。
+
+- **生成前：** 输出词数、每秒词数、每分钟词数，并提示缺少句中停顿的情况。6 秒最多 18 个英文词，8 秒最多 22 个，10 秒最多 26 个。这些数值是保守的起始建议，请根据第一条实际生成的英文口播进行调整。
+- **生成后：** 输出时长、音频编码、音量、开头静音时长，并检查最后 0.30 秒是否可能截断了词语。
+- **可选转写：** 安装 `faster-whisper` 或 `openai-whisper`，即可在本地转写音频并与预期台词对比。如果本地没有缓存模型，首次运行可能会下载模型。未安装时，脚本仍会检查音频，并报告 `asr_status: not_installed`。
+
+```bash
+python3 -m pip install faster-whisper
+python3 scripts/check_talking_clip.py --video /path/to/generated.mp4 --skip-asr --json
+```
+
+结果为 `PASS` 或 `WARN` 时，退出码均为 0；添加 `--strict` 后，出现警告时退出码为 2。输入无效时会返回非零退出码。请始终试听视频并检查口型。
+
+**中文或其他非英语**口播应先生成无台词底片，再添加固定音色的外部旁白和字幕，或使用专门的外部对口型工具。对于“开头人物 → 屏幕演示 → 结尾切回人物”，模板 E 提供 **分支 E1**（推荐，中间和结尾使用一条连续旁白，结尾人物不开口）和 **分支 E2**（首尾都由 Muse 生成说话，使用完全相同的声音描述，统一为 -16 LUFS，并铺连续的轻背景音乐）。详见[语言分支](references/templates.md#talking-head-language-decision)和[模板 E](references/templates.md#template-e-hand-gesture-talking-head-cutback)。
+
+
 ## 仓库结构
 
 ```text
@@ -118,7 +149,8 @@ muse-reference-video-replication/
 ├── requirements.txt          # Python 依赖
 ├── scripts/
 │   ├── analyze_ref.py        # 测量并拆解参考视频
-│   └── compare_clips.py      # 对比原片与生成视频的画面
+│   ├── compare_clips.py      # 对比原片与生成视频的画面
+│   └── check_talking_clip.py # 检查台词长度和口播音频
 ├── references/
 │   └── templates.md          # 五套提示词、类型对照表和 AI 痕迹修正表
 └── assets/
