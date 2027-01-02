@@ -26,6 +26,8 @@ SILENCE_DB = -120.0
 PAUSE_RE = re.compile(r"[,，.。?？!！…;；:：—–]", re.UNICODE)
 CJK_RE = re.compile(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af]")
 INSTALL_HINT = "Optional local transcription: python3 -m pip install faster-whisper (or openai-whisper)."
+DEFAULT_MIN_MEAN_DB = -30.0
+BRAND_MIN_PROBABILITY = 0.65
 
 
 def warning(code, message):
@@ -292,7 +294,7 @@ def redirect_asr_output():
             os.close(saved)
 
 
-def transcribe_faster(wav_path, model_name):
+def transcribe_faster(wav_path, model_name, with_words=False):
     module = importlib.import_module("faster_whisper")
     chosen = model_name or "base"
     if model_name is None:
@@ -325,8 +327,21 @@ def transcribe_faster(wav_path, model_name):
         ).astype(np.float32) / 32768.0
     except ImportError:
         audio_input = str(wav_path)
-    segments, _ = model.transcribe(audio_input, language="en")
-    return " ".join(segment.text.strip() for segment in segments).strip()
+    segments, _ = model.transcribe(audio_input, language="en", word_timestamps=with_words)
+    segments = list(segments)
+    text = " ".join(segment.text.strip() for segment in segments).strip()
+    if not with_words:
+        return text
+    words = []
+    for segment in segments:
+        for word in (getattr(segment, "words", None) or []):
+            words.append({
+                "word": str(word.word),
+                "start": round(float(word.start), 2),
+                "end": round(float(word.end), 2),
+                "probability": round(float(word.probability), 3),
+            })
+    return text, words
 
 
 def samples_bytes(samples):
@@ -337,14 +352,33 @@ def samples_bytes(samples):
     return copy.tobytes()
 
 
-def transcribe_whisper(wav_path, model_name):
+def whisper_words(segments):
+    words = []
+    for segment in segments or []:
+        for word in segment.get("words") or []:
+            item = {
+                "word": str(word.get("word", "")),
+                "start": round(float(word.get("start", 0.0)), 2),
+                "end": round(float(word.get("end", 0.0)), 2),
+            }
+            if word.get("probability") is not None:
+                item["probability"] = round(float(word["probability"]), 3)
+            words.append(item)
+    return words
+
+
+def transcribe_whisper(wav_path, model_name, with_words=False):
     module = importlib.import_module("whisper")
     model = module.load_model(model_name or "base", device="cpu")
-    result = model.transcribe(str(wav_path), language="en", fp16=False, verbose=None)
-    return str(result.get("text", "")).strip()
+    result = model.transcribe(str(wav_path), language="en", fp16=False, verbose=None,
+                              word_timestamps=with_words)
+    text = str(result.get("text", "")).strip()
+    if not with_words:
+        return text
+    return text, whisper_words(result.get("segments"))
 
 
-def transcribe_cli(wav_path, model_name, temp):
+def transcribe_cli(wav_path, model_name, temp, with_words=False):
     out = Path(temp) / "asr"
     out.mkdir(exist_ok=True)
     cmd = [
@@ -361,7 +395,11 @@ def transcribe_cli(wav_path, model_name, temp):
         detail = proc.stderr.strip().splitlines()
         raise RuntimeError("whisper CLI failed: " + ("\n".join(detail[-4:]) or "no transcript written"))
     with result_path.open(encoding="utf-8") as fh:
-        return str(json.load(fh).get("text", "")).strip()
+        data = json.load(fh)
+    text = str(data.get("text", "")).strip()
+    if not with_words:
+        return text
+    return text, whisper_words(data.get("segments"))
 
 
 def edit_counts(reference, hypothesis):
@@ -403,13 +441,14 @@ def compare_transcript(expected, actual):
 
 
 def run_asr(wav_path, expected, args, temp):
+    with_words = bool(getattr(args, "brand", None))
     backends = []
     if available("faster_whisper"):
-        backends.append(("faster_whisper", lambda: transcribe_faster(wav_path, args.asr_model)))
+        backends.append(("faster_whisper", lambda: transcribe_faster(wav_path, args.asr_model, with_words)))
     if available("whisper"):
-        backends.append(("whisper", lambda: transcribe_whisper(wav_path, args.asr_model)))
+        backends.append(("whisper", lambda: transcribe_whisper(wav_path, args.asr_model, with_words)))
     if shutil.which("whisper"):
-        backends.append(("whisper_cli", lambda: transcribe_cli(wav_path, args.asr_model, temp)))
+        backends.append(("whisper_cli", lambda: transcribe_cli(wav_path, args.asr_model, temp, with_words)))
     if not backends:
         return {"asr_status": "not_installed", "install_hint": INSTALL_HINT}
     if args.skip_asr:
@@ -421,8 +460,15 @@ def run_asr(wav_path, expected, args, temp):
     for name, transcribe in backends:
         try:
             with redirect_asr_output():
-                transcript = transcribe()
+                output = transcribe()
+            words = None
+            if with_words:
+                transcript, words = output
+            else:
+                transcript = output
             result = {"asr_status": "ok", "backend": name, "transcript": transcript}
+            if with_words:
+                result["_words"] = words
             if expected is not None:
                 result.update(compare_transcript(expected, transcript))
             return result
@@ -434,6 +480,138 @@ def run_asr(wav_path, expected, args, temp):
         "hint": "Audio checks still completed. Retry with --asr-model and a locally available model, "
                 "or listen to the clip and compare the dialogue manually.",
     }
+
+
+def word_units(words):
+    """Split ASR words into normalized tokens, keeping each token's word timing and probability."""
+    units = []
+    for index, word in enumerate(words or []):
+        for token in tokens(word.get("word", "")):
+            units.append({
+                "token": token,
+                "index": index,
+                "start": word.get("start"),
+                "end": word.get("end"),
+                "probability": word.get("probability"),
+            })
+    return units
+
+
+def find_sequence(haystack, needle):
+    if not needle or len(needle) > len(haystack):
+        return None
+    for start in range(len(haystack) - len(needle) + 1):
+        if haystack[start:start + len(needle)] == needle:
+            return start
+    return None
+
+
+def closest_span(brand_tokens, words):
+    """Best-matching run of ASR words for a brand that is not verbatim, used only to suggest a timestamp."""
+    import difflib
+    if not words or not brand_tokens:
+        return None
+    target = "".join(brand_tokens)
+    best = None
+    for i in range(len(words)):
+        joined = ""
+        for j in range(i, min(len(words), i + len(brand_tokens) + 1)):
+            joined += "".join(tokens(words[j].get("word", "")))
+            ratio = difflib.SequenceMatcher(None, target, joined).ratio()
+            if best is None or ratio > best[0]:
+                best = (ratio, i, j, joined)
+    if best is None or best[0] < 0.6:
+        return None
+    _, i, j, joined = best
+    span = words[i:j + 1]
+    return {
+        "text": " ".join(w["word"].strip() for w in span),
+        "start_sec": min(w["start"] for w in span),
+        "end_sec": max(w["end"] for w in span),
+        "similarity": round(best[0], 3),
+        "min_probability": min((w["probability"] for w in span if w.get("probability") is not None), default=None),
+    }
+
+
+def check_brands(brands, asr):
+    """Check that each brand phrase appears verbatim, with confident word probabilities when available."""
+    status = asr["asr_status"]
+    if status != "ok":
+        mapped = {
+            "not_installed": "asr_not_installed",
+            "skipped": "asr_skipped",
+            "skipped_no_audio": "no_audio",
+            "error": "asr_error",
+        }.get(status, status)
+        return {"status": mapped, "brands": list(brands)}, []
+
+    transcript = asr.get("transcript", "")
+    transcript_tokens = tokens(transcript)
+    units = word_units(asr.get("_words"))
+    unit_tokens = [u["token"] for u in units]
+    results = []
+    warnings = []
+    for brand in brands:
+        brand_tokens = tokens(brand)
+        item = {"brand": brand, "normalized": " ".join(brand_tokens)}
+        position = find_sequence(transcript_tokens, brand_tokens)
+        item["verbatim_in_transcript"] = position is not None
+        problems = []
+        timestamp = None
+        if position is None:
+            problems.append("not found verbatim in the transcript")
+            guess = closest_span(brand_tokens, asr.get("_words"))
+            if guess is not None:
+                item["closest_heard"] = guess
+        if units:
+            unit_pos = find_sequence(unit_tokens, brand_tokens)
+            if unit_pos is None:
+                item["matched_words"] = []
+                if position is not None:
+                    problems.append("brand words could not be aligned to word timestamps")
+            else:
+                matched = units[unit_pos:unit_pos + len(brand_tokens)]
+                seen = []
+                for unit in matched:
+                    if unit["index"] not in seen:
+                        seen.append(unit["index"])
+                matched_words = [asr["_words"][i] for i in seen]
+                item["matched_words"] = matched_words
+                starts = [w["start"] for w in matched_words if w.get("start") is not None]
+                ends = [w["end"] for w in matched_words if w.get("end") is not None]
+                if starts and ends:
+                    item["start_sec"] = min(starts)
+                    item["end_sec"] = max(ends)
+                    timestamp = (item["start_sec"], item["end_sec"])
+                probs = [w.get("probability") for w in matched_words]
+                if all(p is not None for p in probs) and probs:
+                    item["min_probability"] = min(probs)
+                    low = [w["word"].strip() for w in matched_words if w["probability"] < BRAND_MIN_PROBABILITY]
+                    if low:
+                        problems.append(
+                            f"low word confidence {item['min_probability']:.2f} "
+                            f"(below {BRAND_MIN_PROBABILITY:.2f}) on: " + ", ".join(low)
+                        )
+                else:
+                    item["min_probability"] = None
+        item["status"] = "WARN" if problems else "PASS"
+        item["problems"] = problems
+        results.append(item)
+        if problems:
+            where = (f" around {timestamp[0]:.2f}s-{timestamp[1]:.2f}s" if timestamp else "")
+            heard = item.get("closest_heard")
+            if not timestamp and heard and heard.get("start_sec") is not None:
+                where = (f" (closest heard words '{heard['text']}' around "
+                         f"{heard['start_sec']:.2f}s-{heard['end_sec']:.2f}s)")
+            warnings.append(warning(
+                "brand_slurred_or_missing",
+                f'Brand "{brand}"{where}: ' + "; ".join(problems) + ". "
+                "Listen to that part of the clip. If the brand is slurred, separate its words with commas "
+                "or pauses and add 'pronounce each word distinctly and slightly slower' to the Muse prompt, "
+                "then highlight the brand in the on-screen captions."
+            ))
+    overall = "WARN" if warnings else "PASS"
+    return {"status": overall, "brands": results}, warnings
 
 
 def check_video(info, args, temp):
@@ -516,6 +694,15 @@ def check_video(info, args, temp):
                     "possible_clipping",
                     "Audio peaks reach full scale. Listen for distortion and lower the level if needed."
                 ))
+            min_mean_db = getattr(args, "min_mean_db", DEFAULT_MIN_MEAN_DB)
+            report["min_mean_db"] = min_mean_db
+            if report["mean_db"] < min_mean_db:
+                warnings.append(warning(
+                    "low_volume",
+                    f"Audio is quiet (mean {report['mean_db']:.1f} dB, below {min_mean_db:.1f} dB). "
+                    "Add 'normal conversational volume, not whispered' to the Muse prompt and "
+                    "normalize to -16 LUFS in CapCut."
+                ))
 
     asr = run_asr(wav_path, expected, args, temp)
     if asr["asr_status"] == "ok" and expected is not None:
@@ -534,6 +721,13 @@ def check_video(info, args, temp):
             ))
     elif asr["asr_status"] == "error":
         warnings.append(warning("asr_error", asr["error"] + ". " + asr["hint"]))
+
+    brands = list(getattr(args, "brand", None) or [])
+    if brands:
+        brand_check, brand_warnings = check_brands(brands, asr)
+        report["brand_check"] = brand_check
+        warnings.extend(brand_warnings)
+    asr.pop("_words", None)
 
     report.update({"asr_status": asr["asr_status"], "asr": asr})
     report["warnings"] = warnings
@@ -563,6 +757,10 @@ def parse_args(argv=None):
     parser.add_argument("--expected-dialogue", help="Expected spoken line for transcription comparison.")
     parser.add_argument("--asr-model", help="Optional local Whisper model name or path.")
     parser.add_argument("--skip-asr", action="store_true", help="Run audio measurements without transcription.")
+    parser.add_argument("--brand", action="append", metavar="NAME",
+                        help="Brand or product name to verify in the transcript (repeatable, may be multi-word). Requires --video.")
+    parser.add_argument("--min-mean-db", type=float, default=DEFAULT_MIN_MEAN_DB,
+                        help=f"Warn with low_volume when mean volume is below this level (default {DEFAULT_MIN_MEAN_DB:g}).")
     parser.add_argument("--json", action="store_true", help="Print a machine-readable JSON report.")
     parser.add_argument("--strict", action="store_true", help="Exit with code 2 when the verdict is WARN.")
     args = parser.parse_args(argv)
@@ -576,6 +774,13 @@ def parse_args(argv=None):
         parser.error("--expected-dialogue requires --video")
     if args.expected_dialogue is not None and not tokens(args.expected_dialogue):
         parser.error("--expected-dialogue contains no words")
+    if args.brand:
+        if args.video is None:
+            parser.error("--brand requires --video")
+        if any(not tokens(b) for b in args.brand):
+            parser.error("--brand contains no words")
+    if not math.isfinite(args.min_mean_db):
+        parser.error("--min-mean-db must be a finite number")
     return args
 
 
@@ -613,6 +818,21 @@ def print_text(report):
             print(f"  Word overlap: {asr['word_overlap']:.1%} | WER: {asr['wer']:.1%} | "
                   f"Substitutions: {asr['substitutions']} | Deletions: {asr['deletions']} | "
                   f"Insertions: {asr['insertions']}")
+        brand_check = post.get("brand_check")
+        if brand_check:
+            print(f"  Brand check: {brand_check['status']}")
+            for item in brand_check["brands"]:
+                if isinstance(item, str):
+                    print(f"    {item}")
+                    continue
+                detail = f"    {item['brand']}: {item['status']}"
+                if item.get("start_sec") is not None:
+                    detail += f" ({item['start_sec']:.2f}s-{item['end_sec']:.2f}s)"
+                if item.get("min_probability") is not None:
+                    detail += f" min probability {item['min_probability']:.2f}"
+                if item.get("problems"):
+                    detail += " — " + "; ".join(item["problems"])
+                print(detail)
         for item in post["warnings"]:
             print(f"  WARN: {item['code']}: {item['message']}")
 

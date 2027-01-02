@@ -12,8 +12,9 @@ Turn a reference short video into an **original product or app promo** with Meta
 
 - **Automated measurement:** video metadata, aspect-ratio label, volume plus an approximate speech-versus-music hint, timestamped contact sheet, 10% coordinate grid with 5% edge ticks, candidate scene cuts, shot durations, and a before/after cut sheet.
 - **Realistic first frames:** use a casual real smartphone photo only as a texture reference to create an original person without the polished AI-portrait look.
+- **Dual-image texture transfer:** when one still has the right person and pose and another has better phone-camera lighting, matte skin, and flyaway hair, edit the first image by copying only the texture from the second. See [Dual-Image Texture Transfer](references/templates.md#dual-image-texture-transfer--双图质感迁移).
 - **Five prompt templates:** silent micro-expression hooks, English talking-head lip-sync, multi-segment continuation, desk POV exam hooks, and hand-gesture talking-head cutbacks.
-- **Talking-head checks:** verify English dialogue length before generation, then check audio, possible cutoff, and optional local transcription afterward.
+- **Talking-head checks:** verify English dialogue length before generation, then check audio, possible cutoff, quiet audio, optional local transcription, and brand-name pronunciation afterward.
 - **Targeted visual QA:** compare frames at matching timestamps and fix only what differs.
 - **Separate endings:** create a new ending pose and lock the gaze in the still before animating it.
 - **CapCut assembly:** combine the generated shots with real product footage, captions, and music.
@@ -124,8 +125,9 @@ python3 scripts/check_talking_clip.py --video /path/to/generated.mp4 --expected-
 
 Add `--json` for machine-readable output. You can also run both checks in one command by combining `--dialogue`, `--duration`, and `--video`.
 
-- **Before generation:** reports word count, words per second, words per minute, and missing internal pauses. The maximum is 18 words for 6 seconds, 22 for 8 seconds, and 26 for 10 seconds. These are conservative starting guidelines; calibrate them with your first live English talking-head clip.
-- **After generation:** reports duration, audio codec, volume, leading silence, and whether the final 0.30 seconds may cut off a word.
+- **Before generation:** reports word count, words per second, words per minute, and missing internal pauses. The maximum is 18 words for 6 seconds, 22 for 8 seconds, and 26 for 10 seconds. These are conservative starting guidelines. Two live 8-second Muse Video 2 English talking-head clips (17 words, 2 internal commas) both finished cleanly at 6.84–6.96s with 1.00–1.18s of trailing silence and no tail cutoff. The upper zone of 18–22 words at 8 seconds has not yet been stress-tested and remains a conservative ceiling.
+- **After generation:** reports duration, audio codec, volume, leading silence, and whether the final 0.30 seconds may cut off a word. If the clip is not silent and the mean volume is below -30 dB, it warns `low_volume`; change that threshold with `--min-mean-db`. In the two live clips, the same prompt produced mean volumes of -23.8 dB and -36.6 dB.
+- **Brand names:** add `--brand "Study Note Flow"` (repeatable) to check that a multi-word brand or product name was transcribed verbatim and, when word probabilities are available, that each matched brand word has probability of at least 0.65. Otherwise it warns `brand_slurred_or_missing` and reports the timestamp to listen to. Without local transcription, the report records `brand_check.status: asr_not_installed`.
 - **Optional transcription:** install `faster-whisper` or `openai-whisper` to compare a local transcript with the expected dialogue. The first run may download a model if none is cached. Without either package, the script still checks the audio and reports `asr_status: not_installed`.
 
 ```bash

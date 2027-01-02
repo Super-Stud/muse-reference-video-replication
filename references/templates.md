@@ -61,6 +61,26 @@ For non-English audio QA, run `python3 scripts/check_talking_clip.py --video /pa
 
 ---
 
+## Dual-Image Texture Transfer / 双图质感迁移
+
+**English:** Optional advanced first-frame step. Use it when one generated still (Image 1) has the right ordinary person, framing, and pose, and another image (Image 2) has better smartphone front-camera lighting, matte skin texture, and fine flyaway hair detail. Upload **Image 1 first, then Image 2**, and edit Image 1. Copy only the camera quality, lighting, and hair detail from Image 2, never its face, identity, or pose. Adapt the clothing, framing, and hand details to Image 1. Save the result as `talk_frame0_texture.png`.
+
+**中文：** 可选的进阶首帧步骤。当一张已生成的首帧（图 1）人物、构图和姿势合适，而另一张图（图 2）的手机前置光线、哑光肤质和细碎发更自然时使用。**先上传图 1，再上传图 2**，在图 1 的基础上修改。只从图 2 迁移相机质感、光线和头发细节，不迁移它的脸、人物身份或姿势。服装、构图和手部细节按图 1 调整。保存为 `talk_frame0_texture.png`。
+
+```text
+Edit the first image, keeping the same adult student's identity, clothing, framing, and current hand position. Copy only the camera quality, lighting, and hair detail from the second image, not its face, identity, or hand pose. Use soft, even warm-neutral indoor light across the face and lift harsh shadows around the eye sockets. If the first image has a bright cluttered background, simplify it toward a plain wall. Add separate fine hair strands, irregular wispy hairs above the crown, and a few thin strands falling across the forehead and cheeks. Preserve natural matte skin with faint pores and subtle under-eye shadows, distinct eyelashes, and soft lip texture. Vertical 9:16, casual smartphone front-camera photo, sharp eyes and hair, mild phone compression. No beauty filter, no studio lighting, no text, no subtitles, no watermark.
+```
+
+**Muse Video 2 texture-lock clause / Muse Video 2 质感锁定句：** Append this to the end of the video prompt for the new first frame.
+
+把下面这段加到新首帧对应的视频提示词末尾。
+
+```text
+Preserve the first frame's soft warm-neutral lighting, natural matte skin, and individually visible flyaway hair strands throughout the entire clip. Keep the eyes, eyelashes, and loose flyaway hairs clearly defined while the person speaks; avoid smoothing the skin or merging the hair into dark clumps.
+```
+
+---
+
 ## Template A: Silent Micro-Expression UGC Hook (4–6s)
 
 ### A1. Opening first frame / 开头首帧
@@ -167,8 +187,12 @@ Trim a stable 1–2 seconds in CapCut. / 在剪映中截取稳定的 1–2 秒�
 - **6 seconds:** about 11–16 words.
 - **10 seconds:** about 19–26 words.
 - Maximum generated-dialogue budget: 12 words at 4s, 18 at 6s, 22 at 8s, and 26 at 10s. Check with `scripts/check_talking_clip.py` before generating. Add an internal comma, period, dash, or question mark when the line has 14 or more words.
-- **Evidence level:** The English lip-sync word budget (15–22 words per 8 seconds; target pace 2.5–3.0 words/sec) is a conservative engineering guideline, not a measured Muse limit. The live Muse clips reviewed so far were silent reactions. Calibrate this budget after the first live English talking-head baseline by comparing the generated audio and lip sync with the prompt.
-- 上述英文词数是保守的经验建议，完成第一条 Muse 实际英文口播后，应根据成片校准。
+- **Evidence level (v4.1):** Two live 8-second Muse Video 2 English talking-head clips, each with 17 words and 2 internal commas, both finished speaking cleanly at 6.84–6.96s, left 1.00–1.18s of trailing silence, and had no tail cutoff. The upper zone (18–22 words at 8s) has not yet been stress-tested and remains a conservative ceiling. Observed failure modes: (a) a hand already raised in frame 0 stayed frozen when no motion trajectory was written; (b) a three-word brand name was slurred into one blurred word (ASR confidence 0.30–0.46) while the other words transcribed cleanly; (c) mean volume varied by more than 12 dB between runs of the same prompt (-23.8 dB vs -36.6 dB).
+- **实测证据（v4.1）：** 两条实测 8 秒 Muse Video 2 英文口播（各 17 个词、2 个句中逗号）都在 6.84–6.96 秒干净说完，结尾留有 1.00–1.18 秒静音，没有尾字截断。8 秒 18–22 词的上限区间尚未压测，仍作为保守上限。实测发现的问题：(a) 首帧已抬起的手如果没写动作轨迹，会整段定格；(b) 三词品牌名容易被连读糊掉（识别置信度 0.30–0.46），其余词识别清楚；(c) 同一提示词两次生成的平均音量相差超过 12 dB（-23.8 dB 与 -36.6 dB）。
+- **Multi-word brand or product names:** In two live 8-second English talking-head clips, a three-word brand name was slurred into one blurred word. Separate the words of a multi-word brand, product name, or uncommon proper noun with commas in the spoken line, for example `"..., and using Study, Note, Flow saved my exam prep."`, and add: `Pronounce the words "Study", "Note", and "Flow" distinctly and slightly slower, with clear separation, so they do not slur together.` After generation, check with `python3 scripts/check_talking_clip.py --video /path/to/generated.mp4 --brand "Study Note Flow"`, listen to the reported timestamp, and highlight the name in the captions during CapCut assembly.
+- **多词品牌名或产品名：** 两条实测 8 秒英文口播中，三词品牌名被连读成一个含糊的词。把多词品牌名、产品名或不常见专有名词的各个词用逗号隔开，例如 `"Study, Note, Flow"`，并加上逐词清晰、稍慢吐字的发音说明。生成后用 `--brand "Study Note Flow"` 检查，试听报告给出的时间点，并在剪映字幕中高亮该名称。
+- **Hand already raised in frame 0:** A hand on the head, in the hair, or holding an earphone cord is allowed in frame 0. If the timeline does not give that hand a motion, Muse can keep it frozen in place for the whole clip. Write its natural movement, for example: `0.00s–1.50s: casually adjusts or tucks a stray strand of hair, then lowers the hand naturally out of frame or moves it into a relaxed gesture at chest level.`
+- **首帧已抬起的手：** 首帧里手可以放在头上、头发上或捏着耳机线。如果时间轴没有给这只手写动作，Muse 可能让它整段定格不动。要写清自然动作轨迹，例如 `0.00s–1.50s` 顺手理一下或别一下碎发，然后自然放下离开画面，或转为胸前放松的手势。
 - Measured study/productivity talking-head clips often speak faster, about **180–280 words per minute**. At that pace, 4 seconds is about 12–19 words, 6 seconds about 18–28 words, and 8 seconds about 24–37 words. Do not copy that measured pace into the generation prompt by default. Start with the conservative budget; if the lips drift, shorten the line further.
 - A silent reaction hook can still have music. Check the audio content hint and listen before writing dialogue.
 - Read the line aloud before generating. Leave roughly 0.3–0.5 seconds before speaking and a short pause at the end. Long words need more time.
@@ -183,6 +207,8 @@ Use the uploaded real smartphone photo only as a reference for camera texture, s
 ```
 
 Save as `talk_frame0.png`. / 保存为 `talk_frame0.png`。
+
+A hand on the head, in the hair, or on an earphone cord is allowed in this still. If it is there, give it a natural motion in the video timeline below. / 首帧里手可以放在头上、头发上或耳机线上。如果有，请在下面的视频时间轴中给它写自然动作。
 
 ### B2. Muse Video 2: 8-second English speech / 8 秒英文口播
 
@@ -488,6 +514,8 @@ ffmpeg -i /path/to/opening.mp4 -vn -af loudnorm=I=-16:TP=-1.5:LRA=11 -ar 48000 -
 
 Save as `talk_gesture_frame0.png`.
 
+A hand on the head, in the hair, or on an earphone cord is allowed in this still. If it is there, give it a natural motion in the video timeline below. / 首帧里手可以放在头上、头发上或耳机线上。如果有，请在下面的视频时间轴中给它写自然动作。
+
 ```text
 Use the uploaded real smartphone photo only as a texture reference for camera texture, skin realism, and indoor lighting. Create a different, original adult woman around 23, with long dark hair tied back, a black tank top, sitting indoors.
 
@@ -520,6 +548,10 @@ The quoted line has 21 words. Use it only if the source is a fast talking hook. 
 【负面限制】
 禁止口型不同步、禁止重复台词、禁止手遮嘴、禁止多指或手指粘连、禁止手突然冻住不动、禁止走路、禁止换脸、禁止切镜、禁止美颜磨皮、禁止文字、字幕、水印、Logo。
 ```
+
+**Brand names and raised hands / 品牌名与已抬起的手：** The Template B rules for [multi-word brand names and hands already raised in frame 0](#template-b-english-talking-head-lip-sync-610s) also apply here. Separate a multi-word brand name with commas, add the distinct, slightly slower pronunciation instruction, and give any hand that is already raised in frame 0 a natural motion across the timeline. For Branch E2, check the brand in both clips with `--brand`.
+
+模板 B 中关于多词品牌名和首帧已抬起的手的规则同样适用于模板 E：多词品牌名用逗号隔开并加上逐词清晰、稍慢吐字的说明；首帧已抬起的手要在时间轴中写出自然动作。分支 E2 的两段都用 `--brand` 检查品牌名。
 
 If the source opening talk is longer than 10 seconds, split it with Template C and continue from the previous last frame. The measured opening talk was about 14 seconds, so it needs two segments.
 
@@ -592,6 +624,9 @@ The cutback line below has 9 words in 4 seconds. / 下面的切回台词为 4 �
 | Gaze drifts downward | Fix the still first so both pupils are centered on the lens. Then repeat "eyes look straight into the lens, not downward" in the video prompt. |
 | Eyes reopen fully after a blink | Write: after the blink, the upper eyelids do not fully lift; the eyes stay slightly narrowed. |
 | Hands freeze, melt, or grow extra fingers | Keep gestures small and continuous. Require normal finger count. If the ending hand is already in place, say it stays there and does not lift into frame. |
+| Raised hand in frame 0 stays frozen for a whole talking clip / 首帧抬起的手在口播中整段定格 | The raised pose is allowed. Write its natural motion: adjust or tuck a strand in `0.00s–1.50s`, then lower it out of frame or move it into a relaxed chest-level gesture. / 抬起的姿势可以保留，但要写出自然动作：`0.00s–1.50s` 理一下或别一下碎发，然后自然放下离开画面，或转为胸前放松的手势。 |
+| Multi-word brand name slurred together / 多词品牌名被连读 | Separate the brand words with commas and add "pronounce the words distinctly and slightly slower". Check with `--brand` and highlight the name in captions. / 用逗号隔开品牌名的各个词，并要求逐词清晰、稍慢吐字。用 `--brand` 检查，并在字幕中高亮。 |
+| Quiet talking-head audio / 口播音量偏小 | Add "normal conversational volume, not whispered" to the prompt and normalize to -16 LUFS in CapCut. / 在提示词中加入正常对话音量、不要耳语，并在剪映中统一到 -16 LUFS。 |
 | Spoken words missing or final word cut off | Run `scripts/check_talking_clip.py` on the generated clip. Remove words or regenerate with the final 0.5 seconds silent. |
 | Voice changes between opening and cutback | Use Branch E1. For Branch E2, repeat the identical voice lock, normalize to -16 LUFS, and use one continuous BGM. |
 | Lip-sync drift, repeated words, mouth keeps moving | Put the exact line once in straight quotes. Match word count to duration. If it drifts, shorten the line and regenerate only that clip. |

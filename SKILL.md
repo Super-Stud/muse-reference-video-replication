@@ -47,7 +47,18 @@ Muse image-to-video (I2V) takes a clean still plus text. Do not upload the sourc
 - Instruct the image generator to match the **real photo's camera texture, skin realism, and indoor lighting**, while generating an **original person** in the measured opening framing and expression.
 - Write the still prompt in English (80–120 words), requiring: original person, no text, no subtitles, no watermark, phone front-camera texture, natural skin, no beauty filter.
 - Save with an ASCII filename (e.g., `hook_frame0.png`). Non-ASCII filenames can fail on upload.
+- A hand on the head, in the hair, or holding an earphone cord is allowed in the first frame. If the still has one, plan its natural motion for the video timeline in Step 4 instead of regenerating the still.
 - Use the first-frame prompt in Template A or B of [`references/templates.md`](references/templates.md). Do not upload the source extraction, the grid image, or another person's face to Muse.
+
+### Optional: Dual-Image Texture Transfer
+
+Use this when one generated still has the right ordinary person, framing, and pose (**Image 1**), but another image has better smartphone front-camera lighting, matte skin texture, and fine flyaway hair detail (**Image 2**).
+
+- Upload both images **in order: Image 1 first, Image 2 second**, and ask the image generator to edit Image 1.
+- Copy **only** the camera quality, lighting, and hair detail from Image 2. Never copy its face, identity, or pose.
+- Keep Image 1's person, outfit, framing, and hand position. Save the result with an ASCII filename and use it as the new frame 0.
+- In the Muse Video 2 prompt, append the [texture-lock clause](references/templates.md#dual-image-texture-transfer--双图质感迁移) so the transferred lighting, matte skin, and separate hair strands stay stable through the clip.
+- The ready-to-use edit prompt is in [`references/templates.md`](references/templates.md#dual-image-texture-transfer--双图质感迁移).
 
 ## 4. Write the Muse Video 2 Prompt
 
@@ -69,6 +80,8 @@ Rules:
 - Lock 2–3 constant anchors (e.g., wired earphones & cords, bangs, closed mouth).
 - Always specify the audio layer (even if quiet room tone, no music, no speech).
 - Include a negative list.
+- **Hands already raised in frame 0:** A hand on the head, in the hair, or holding an earphone cord in frame 0 is allowed. The failure is leaving that raised hand without a motion trajectory, which made Muse keep it frozen in place for all 8 seconds. Script its natural movement in the timeline: for example, it adjusts or tucks a stray strand during `0.00s–1.50s`, then lowers naturally out of frame or moves into a relaxed chest-level gesture. Do not leave it frozen where it starts.
+- **Multi-word brand or product names:** Separate the words of a multi-word brand, product name, or uncommon proper noun with commas or pauses in the spoken line (for example, `"Study, Note, Flow"`), and add a pronunciation instruction such as "pronounce the words distinctly and slightly slower so they do not slur together". After generation, run `scripts/check_talking_clip.py --video ... --brand "Study Note Flow"`, listen to the reported timestamp, and highlight the name in the on-screen captions during CapCut assembly.
 
 ### Talking-Head Decision by Language
 
@@ -102,11 +115,17 @@ After generating:
 python3 scripts/check_talking_clip.py --video /path/to/generated.mp4 --expected-dialogue "I used to spend ages organizing my notes, and now I put everything in one place."
 ```
 
-Run either mode alone, or combine them with `--dialogue`, `--duration`, and `--video`. Add `--json` for machine-readable output. The dialogue check warns when the line exceeds the word budget or has 14 or more words without an internal pause. The video check measures volume, late starts, and a possible cutoff in the final 0.30 seconds. Optional local `faster-whisper` or `whisper` compares the transcript with the expected line. If neither is installed, audio measurements still run and the report says `asr_status: not_installed`; listen and verify the words manually.
+To check a brand or product name, add `--brand` (repeat it for several names):
+
+```bash
+python3 scripts/check_talking_clip.py --video /path/to/generated.mp4 --expected-dialogue "I used to spend ages organizing my notes, and now I put everything in one place." --brand "Study Note Flow"
+```
+
+Run either mode alone, or combine them with `--dialogue`, `--duration`, and `--video`. Add `--json` for machine-readable output. The dialogue check warns when the line exceeds the word budget or has 14 or more words without an internal pause. The video check measures volume, late starts, a possible cutoff in the final 0.30 seconds, and quiet audio: when the clip is not silent and the mean volume is below `-30 dB`, it warns `low_volume` (change the threshold with `--min-mean-db`). With `--brand`, it warns `brand_slurred_or_missing` when a brand phrase is not transcribed verbatim or a matched brand word has probability below 0.65, and reports the timestamp to listen to. Optional local `faster-whisper` or `whisper` compares the transcript with the expected line. If neither is installed, audio measurements still run and the report says `asr_status: not_installed`; listen and verify the words manually.
 
 Maximum words: 12 at 4s, 18 at 6s, 22 at 8s, and 26 at 10s. For any duration from 4s upward, the script uses `floor(3 × duration)` up to 6s, `floor(18 + 2 × (duration − 6))` from 6s to 10s, and `floor(2.6 × duration)` above 10s, with a warning to split clips longer than 10s. Remove the number of words shown in the warning or move extra details to the screen-demo voiceover.
 
-**Evidence level:** The English lip-sync word budget (15–22 words per 8 seconds; target pace 2.5–3.0 words/sec) is a conservative engineering guideline, not a measured Muse limit. The live Muse clips reviewed so far were silent reactions. Calibrate this budget after the first live English talking-head baseline by comparing the generated audio and lip sync with the prompt.
+**Evidence level (v4.1):** Two live 8-second Muse Video 2 English talking-head clips, each with 17 words and 2 internal commas, both finished speaking cleanly at 6.84–6.96s, left 1.00–1.18s of trailing silence, and had no tail cutoff. The upper zone (18–22 words at 8s) has not yet been stress-tested and remains a conservative ceiling. Observed failure modes in those two clips: (a) a hand already raised in frame 0 stayed frozen for the whole clip when no motion trajectory was written; (b) a three-word brand name was slurred into one blurred word (ASR confidence 0.30–0.46) while the other words transcribed cleanly; (c) mean volume varied by more than 12 dB between runs of the same prompt (-23.8 dB vs -36.6 dB).
 
 ### Opening Reaction Lessons
 - **Avoid "eye roll" wording** if the source only glances slightly up/aside; video models often exaggerate upward gaze into excessive exposed sclera.
@@ -172,6 +191,9 @@ Use the fuller table in [`references/templates.md`](references/templates.md). Fi
 | Eye-roll sclera | Remove upward-roll wording; keep a tiny glance or eyes on the lens. |
 | Downward gaze | Correct the still first, then lock pupils on the lens in the video prompt. |
 | Frozen or malformed hands | Small continuous gestures, normal finger count; do not re-lift a hand that is already in place. |
+| Raised hand in frame 0 stays frozen for the whole talking clip | Keep the pose, but write its motion: adjust or tuck a strand in `0.00s–1.50s`, then lower it out of frame or move it into a relaxed chest-level gesture. |
+| Multi-word brand name slurred together | Separate the brand words with commas, add "pronounce the words distinctly and slightly slower", check with `--brand`, and highlight the name in captions. |
+| Quiet talking-head audio | Add "normal conversational volume, not whispered" to the prompt and normalize to -16 LUFS in CapCut. |
 | Missing or cut-off final word | Run the post-generation talking-head check. Shorten the dialogue and leave the final 0.5 seconds silent. |
 | Voice changes between segments | Use Branch E1, or apply Branch E2 with identical voice descriptions, -16 LUFS normalization, and continuous BGM. |
 | Lip-sync drift | Exact line once in quotes; shorten the word count if the mouth drifts. Measured talking hooks were about 180–280 wpm, but stable lip-sync may need fewer words. |
